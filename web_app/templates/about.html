@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - Quantum Mind</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="20" cy="20" r="18" stroke="currentColor" stroke-width="2"/>
+                        <circle cx="20" cy="20" r="8" fill="currentColor"/>
+                        <circle cx="20" cy="8" r="3" fill="currentColor"/>
+                        <circle cx="20" cy="32" r="3" fill="currentColor"/>
+                        <circle cx="8" cy="20" r="3" fill="currentColor"/>
+                        <circle cx="32" cy="20" r="3" fill="currentColor"/>
+                    </svg>
+                    <span class="logo-text">Quantum Mind</span>
+                </div>
+                <nav class="nav">
+                    <a href="/" class="nav-link">Predict</a>
+                    <a href="/weekly-report" class="nav-link">Weekly Report</a>
+                    <a href="/about" class="nav-link active">About</a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main">
+            <div class="container container-wide">
+                <!-- Hero Section -->
+                <section class="hero">
+                    <h1 class="hero-title">About Quantum Mind</h1>
+                    <p class="hero-subtitle">Machine Learning for Stress Level Prediction & Personal Wellness</p>
+                </section>
+
+                <!-- About Content -->
+                <section class="about-section">
+                    <div class="about-grid">
+                        <!-- Project Overview -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title">Project Overview</h2>
+                            </div>
+                            <div class="card-content">
+                                <p class="about-text">
+                                    <strong>Quantum Mind</strong> is a wellness tracking application that uses
+                                    machine learning to predict stress levels and help users track their mental health journey.
+                                </p>
+                                <p class="about-text">
+                                    The application analyzes physiological and psychological data to classify stress levels
+                                    and provides personalized insights, habit tracking, and cognitive behavioral tools.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Technology Stack -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title">Technology Stack</h2>
+                            </div>
+                            <div class="card-content">
+                                <div class="tech-grid">
+                                    <div class="tech-item">
+                                        <span class="tech-badge">scikit-learn</span>
+                                        <span class="tech-desc">RandomForest Classifier</span>
+                                    </div>
+                                    <div class="tech-item">
+                                        <span class="tech-badge">Flask</span>
+                                        <span class="tech-desc">Web API</span>
+                                    </div>
+                                    <div class="tech-item">
+                                        <span class="tech-badge">JavaScript</span>
+                                        <span class="tech-desc">Frontend Interactions</span>
+                                    </div>
+                                    <div class="tech-item">
+                                        <span class="tech-badge">Google Cloud</span>
+                                        <span class="tech-desc">Deployment Platform</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Features -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title">Key Features</h2>
+                            </div>
+                            <div class="card-content">
+                                <ul class="feature-list">
+                                    <li>
+                                        <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <polyline points="20 6 9 17 4 12"/>
+                                        </svg>
+                                        Real-time Stress Level Prediction
+                                    </li>
+                                    <li>
+                                        <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <polyline points="20 6 9 17 4 12"/>
+                                        </svg>
+                                        Daily Wellness Journal with CBT Tools
+                                    </li>
+                                    <li>
+                                        <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <polyline points="20 6 9 17 4 12"/>
+                                        </svg>
+                                        Micro-Habit Tracking with Streaks
+                                    </li>
+                                    <li>
+                                        <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <polyline points="20 6 9 17 4 12"/>
+                                        </svg>
+                                        Thought Reframing (CBT) Exercises
+                                    </li>
+                                    <li>
+                                        <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <polyline points="20 6 9 17 4 12"/>
+                                        </svg>
+                                        Weekly Insight Reports
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Input Features -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title">Input Features</h2>
+                            </div>
+                            <div class="card-content">
+                                <div class="features-table">
+                                    <div class="feature-row">
+                                        <span class="feature-name">Sleep Hours</span>
+                                        <span class="feature-range">0 - 24 hours</span>
+                                        <span class="feature-desc">Daily sleep duration</span>
+                                    </div>
+                                    <div class="feature-row">
+                                        <span class="feature-name">Heart Rate</span>
+                                        <span class="feature-range">30 - 250 BPM</span>
+                                        <span class="feature-desc">Resting heart rate</span>
+                                    </div>
+                                    <div class="feature-row">
+                                        <span class="feature-name">Activity Level</span>
+                                        <span class="feature-range">1 - 5</span>
+                                        <span class="feature-desc">Physical activity scale</span>
+                                    </div>
+                                    <div class="feature-row">
+                                        <span class="feature-name">Stress Score</span>
+                                        <span class="feature-range">0 - 40</span>
+                                        <span class="feature-desc">Self-reported stress level</span>
+                                    </div>
+                                    <div class="feature-row">
+                                        <span class="feature-name">Resilience Score</span>
+                                        <span class="feature-range">0 - 100</span>
+                                        <span class="feature-desc">Self-reported resilience</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Output -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title">Output Interpretation</h2>
+                            </div>
+                            <div class="card-content">
+                                <div class="output-grid">
+                                    <div class="output-item output-normal">
+                                        <span class="output-label">Normal</span>
+                                        <span class="output-desc">No significant stress indicators</span>
+                                    </div>
+                                    <div class="output-item output-stressed">
+                                        <span class="output-label">Stressed</span>
+                                        <span class="output-desc">Stress indicators detected</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Deployment Info -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title">Deployment</h2>
+                            </div>
+                            <div class="card-content">
+                                <p class="about-text">
+                                    This application is deployed on <strong>Google Cloud Run</strong>, utilizing
+                                    the free tier for containerized applications.
+                                </p>
+                                <div class="deploy-info">
+                                    <div class="deploy-item">
+                                        <span class="deploy-label">Platform</span>
+                                        <span class="deploy-value">Google Cloud Run</span>
+                                    </div>
+                                    <div class="deploy-item">
+                                        <span class="deploy-label">Cost</span>
+                                        <span class="deploy-value">Free Tier (2M requests/month)</span>
+                                    </div>
+                                    <div class="deploy-item">
+                                        <span class="deploy-label">Backend</span>
+                                        <span class="deploy-value">Flask + Python</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Back Link -->
+                <section class="back-section">
+                    <a href="/" class="back-link">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 12H5M12 19l-7-7 7-7"/>
+                        </svg>
+                        Try Stress Prediction
+                    </a>
+                </section>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <p class="footer-text">Quantum Mind - Stress Level Prediction & Wellness Tracking</p>
+                <p class="footer-subtext">Machine Learning Powered | Google Cloud Platform</p>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>

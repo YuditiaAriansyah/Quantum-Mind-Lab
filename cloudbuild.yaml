@@ -1,0 +1,43 @@
+# Cloud Build configuration for Quantum Mind
+steps:
+  # Build the container image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - 'gcr.io/quantum-mind-498105/quantum-mind-web:latest'
+      - '.'
+
+  # Push to Container Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'gcr.io/quantum-mind-498105/quantum-mind-web:latest'
+
+  # Deploy to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'gcloud'
+    args:
+      - 'run'
+      - 'deploy'
+      - 'quantum-mind-web'
+      - '--image'
+      - 'gcr.io/quantum-mind-498105/quantum-mind-web:latest'
+      - '--region'
+      - 'us-central1'
+      - '--platform'
+      - 'managed'
+      - '--allow-unauthenticated'
+      - '--memory'
+      - '512Mi'
+      - '--cpu'
+      - '1'
+      - '--max-instances'
+      - '2'
+
+# Store images in Container Registry
+images:
+  - 'gcr.io/quantum-mind-498105/quantum-mind-web:latest'
+
+# Timeout
+timeout: '600s'

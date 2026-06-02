@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Mind - Stress Level Prediction</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Global Error Container - displays app-level errors -->
+    <div id="globalErrorContainer" class="global-error-container hidden">
+        <div class="global-error-content">
+            <span class="global-error-icon">⚠️</span>
+            <span class="global-error-message" id="globalErrorMessage"></span>
+            <button class="global-error-dismiss" onclick="dismissGlobalError()">&times;</button>
+        </div>
+    </div>
+
+    <div class="app">
+        <!-- Onboarding Overlay -->
+        <div class="onboarding-overlay hidden" id="onboardingOverlay">
+            <div class="onboarding-modal">
+                <div class="onboarding-header">
+                    <svg class="onboarding-logo" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="30" cy="30" r="28" stroke="currentColor" stroke-width="2"/>
+                        <circle cx="30" cy="30" r="12" fill="currentColor"/>
+                        <circle cx="30" cy="8" r="4" fill="currentColor"/>
+                        <circle cx="30" cy="52" r="4" fill="currentColor"/>
+                        <circle cx="8" cy="30" r="4" fill="currentColor"/>
+                        <circle cx="52" cy="30" r="4" fill="currentColor"/>
+                    </svg>
+                    <h1 class="onboarding-title">Welcome to Quantum Mind</h1>
+                    <p class="onboarding-subtitle">Your personal stress tracking companion</p>
+                </div>
+                <div class="onboarding-content">
+                    <!-- Step 1: Welcome -->
+                    <div class="onboarding-step active" id="onboardingStep1">
+                        <div class="onboarding-step-content">
+                            <div class="step-illustration">🧠</div>
+                            <h2 class="step-title">Track Your Wellness Journey</h2>
+                            <p class="step-description">Quantum Mind uses quantum machine learning to help you understand and improve your stress levels through daily tracking.</p>
+                        </div>
+                        <div class="step-indicator">
+                            <div class="step-dot active"></div>
+                            <div class="step-dot"></div>
+                            <div class="step-dot"></div>
+                        </div>
+                        <div class="onboarding-actions">
+                            <button class="onboarding-btn secondary" onclick="skipOnboarding()">Skip</button>
+                            <button class="onboarding-btn primary" onclick="nextOnboardingStep(1)">Continue</button>
+                        </div>
+                    </div>
+                    <!-- Step 2: 3-Step Tutorial -->
+                    <div class="onboarding-step" id="onboardingStep2">
+                        <div class="onboarding-step-content">
+                            <div class="step-illustration">📊</div>
+                            <h2 class="step-title">3 Simple Steps to Wellness</h2>
+                            <p class="step-description">
+                                <strong>1. Log Daily</strong> - Record your sleep, activity, and stress levels<br><br>
+                                <strong>2. Track Patterns</strong> - See your trends over time with beautiful visualizations<br><br>
+                                <strong>3. Grow Stronger</strong> - Build resilience with personalized insights
+                            </p>
+                        </div>
+                        <div class="step-indicator">
+                            <div class="step-dot"></div>
+                            <div class="step-dot active"></div>
+                            <div class="step-dot"></div>
+                        </div>
+                        <div class="onboarding-actions">
+                            <button class="onboarding-btn secondary" onclick="skipOnboarding()">Skip</button>
+                            <button class="onboarding-btn primary" onclick="nextOnboardingStep(2)">Continue</button>
+                        </div>
+                    </div>
+                    <!-- Step 3: Reminder Setting -->
+                    <div class="onboarding-step" id="onboardingStep3">
+                        <div class="onboarding-step-content">
+                            <div class="step-illustration">⏰</div>
+                            <h2 class="step-title">Set a Daily Reminder</h2>
+                            <p class="step-description">Get a gentle reminder to check in with yourself. Choose a time that works best for you.</p>
+                            <div class="reminder-time-setting">
+                                <div class="reminder-time-label">Preferred reminder time</div>
+                                <div class="reminder-time-input">
+                                    <input type="time" id="onboardingReminderTime" value="20:00">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="step-indicator">
+                            <div class="step-dot"></div>
+                            <div class="step-dot"></div>
+                            <div class="step-dot active"></div>
+                        </div>
+                        <div class="onboarding-actions">
+                            <button class="onboarding-btn secondary" onclick="skipOnboarding()">Skip</button>
+                            <button class="onboarding-btn primary" onclick="completeOnboarding()">Get Started</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="20" cy="20" r="18" stroke="currentColor" stroke-width="2"/>
+                        <circle cx="20" cy="20" r="8" fill="currentColor"/>
+                        <circle cx="20" cy="8" r="3" fill="currentColor"/>
+                        <circle cx="20" cy="32" r="3" fill="currentColor"/>
+                        <circle cx="8" cy="20" r="3" fill="currentColor"/>
+                        <circle cx="32" cy="20" r="3" fill="currentColor"/>
+                    </svg>
+                    <span class="logo-text">Quantum Mind</span>
+                </div>
+                <nav class="nav">
+                    <a href="/" class="nav-link active">Predict</a>
+                    <a href="/weekly-report" class="nav-link">Weekly Report</a>
+                    <a href="/about" class="nav-link">About</a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main">
+            <div class="container">
+                <!-- Hero Section -->
+                <section class="hero">
+                    <h1 class="hero-title">Stress Level Prediction</h1>
+                    <p class="hero-subtitle">Powered by Quantum Machine Learning</p>
+                </section>
+
+                <!-- Morning Affirmation Card -->
+                <div class="morning-card hidden" id="morningCard">
+                    <div class="morning-card-content">
+                        <div class="morning-date" id="morningDate"></div>
+                        <p class="morning-quote" id="morningQuote"></p>
+                        <div class="morning-actions">
+                            <button class="morning-intent-btn" onclick="scrollToIntention()">Set Intention for Today</button>
+                        </div>
+                    </div>
+                    <button class="morning-close" onclick="dismissMorningCard()">&times;</button>
+                </div>
+
+                <!-- Streak Motivation Banner -->
+                <div class="streak-banner hidden" id="streakBanner">
+                    <span class="streak-message" id="streakMessage"></span>
+                </div>
+
+                <!-- Reminder Banner -->
+                <div class="reminder-banner hidden" id="reminderBanner">
+                    <div class="reminder-content">
+                        <span class="reminder-icon">&#128221;</span>
+                        <span class="reminder-text" id="reminderText"></span>
+                    </div>
+                    <div class="reminder-actions">
+                        <button class="reminder-btn later" onclick="dismissReminder()">Remind me later</button>
+                        <button class="reminder-btn now" onclick="logNow()">Log Now</button>
+                    </div>
+                </div>
+
+                <!-- Medical Disclaimer Banner -->
+                <div class="disclaimer-banner">
+                    <div class="disclaimer-icon">&#9432;</div>
+                    <div class="disclaimer-text">
+                        <strong>Quantum Mind is a personal wellness tool, not a medical diagnostic device.</strong>
+                        Please consult a mental health professional for clinical assessment.
+                    </div>
+                </div>
+
+                <!-- Prediction Form -->
+                <section class="prediction-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Enter Your Metrics</h2>
+                            <p class="card-description">Provide your health and lifestyle data for analysis</p>
+                        </div>
+                        <div class="card-content">
+                            <form id="predictionForm" class="prediction-form">
+                                <!-- Sleep Hours -->
+                                <div class="form-group">
+                                    <label class="form-label" for="sleep_hours">
+                                        <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                                        </svg>
+                                        Sleep Hours
+                                    </label>
+                                    <div class="input-wrapper">
+                                        <input type="number" id="sleep_hours" name="sleep_hours"
+                                               class="form-input" min="3" max="10" step="0.5" value="7" required>
+                                        <span class="input-suffix">hours/night</span>
+                                    </div>
+                                    <div class="range-labels">
+                                        <span>3h (Poor)</span>
+                                        <span>10h (Excellent)</span>
+                                    </div>
+                                </div>
+
+                                <!-- Heart Rate -->
+                                <div class="form-group">
+                                    <label class="form-label" for="heart_rate">
+                                        <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                        </svg>
+                                        Resting Heart Rate
+                                    </label>
+                                    <div class="input-wrapper">
+                                        <input type="number" id="heart_rate" name="heart_rate"
+                                               class="form-input" min="50" max="120" value="70" required>
+                                        <span class="input-suffix">BPM</span>
+                                    </div>
+                                    <div class="range-labels">
+                                        <span>50 (Athlete)</span>
+                                        <span>120 (High)</span>
+                                    </div>
+                                </div>
+
+                                <!-- Activity Level -->
+                                <div class="form-group">
+                                    <label class="form-label" for="activity_level">
+                                        <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M18 20V10M12 20V4M6 20v-6"/>
+                                        </svg>
+                                        Physical Activity Level
+                                    </label>
+                                    <div class="activity-selector">
+                                        <button type="button" class="activity-btn" data-value="1">1</button>
+                                        <button type="button" class="activity-btn" data-value="2">2</button>
+                                        <button type="button" class="activity-btn active" data-value="3">3</button>
+                                        <button type="button" class="activity-btn" data-value="4">4</button>
+                                        <button type="button" class="activity-btn" data-value="5">5</button>
+                                    </div>
+                                    <input type="hidden" id="activity_level" name="activity_level" value="3">
+                                    <div class="range-labels">
+                                        <span>Sedentary</span>
+                                        <span>Very Active</span>
+                                    </div>
+                                </div>
+
+                                <!-- Stress Score Section -->
+                                <div class="form-group">
+                                    <label class="form-label" for="stress_score">
+                                        <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <circle cx="12" cy="12" r="10"/>
+                                            <path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>
+                                        </svg>
+                                        Stress Score (PSS-10)
+                                        <span class="info-tooltip" title="The Perceived Stress Scale (PSS-10) is a validated psychological questionnaire measuring stress perception over the last month. Scores: 0-13 Low stress, 14-26 Moderate stress, 27-40 High stress.">&#9432;</span>
+                                    </label>
+
+                                    <!-- Mode Toggle -->
+                                    <div class="mode-toggle">
+                                        <button type="button" class="mode-btn active" id="pssQuizBtn" onclick="switchStressMode('quiz')">Guided Quiz</button>
+                                        <button type="button" class="mode-btn" id="pssQuickBtn" onclick="switchStressMode('quick')">Quick Mode</button>
+                                    </div>
+
+                                    <!-- Quick Mode Input -->
+                                    <div class="quick-mode hidden" id="quickModeStress">
+                                        <div class="input-wrapper">
+                                            <input type="number" id="stress_score" name="stress_score"
+                                                   class="form-input" min="0" max="40" value="15" required>
+                                            <span class="input-suffix">/ 40</span>
+                                        </div>
+                                        <div class="range-labels">
+                                            <span>0 (No Stress)</span>
+                                            <span>40 (High Stress)</span>
+                                        </div>
+                                        <div class="score-interpretation" id="quickInterpretation"></div>
+                                    </div>
+
+                                    <!-- PSS-10 Quiz Mode -->
+                                    <div class="pss-quiz-mode" id="pssQuizMode">
+                                        <p class="quiz-intro">Rate how often you felt this way during the past month:</p>
+                                        <div class="pss-questions" id="pssQuestions">
+                                            <!-- Question 1 -->
+                                            <div class="pss-question" data-q="1">
+                                                <p class="pss-q-text">1. In the last month, how often have you been upset because of something that happened unexpectedly?</p>
+                                                <div class="pss-options">
+                                                    <label class="pss-option"><input type="radio" name="pss_q1" value="0"><span class="pss-option-label">Never</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q1" value="1"><span class="pss-option-label">Almost Never</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q1" value="2"><span class="pss-option-label">Sometimes</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q1" value="3"><span class="pss-option-label">Fairly Often</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q1" value="4"><span class="pss-option-label">Very Often</span></label>
+                                                </div>
+                                            </div>
+                                            <!-- Question 2 -->
+                                            <div class="pss-question" data-q="2">
+                                                <p class="pss-q-text">2. In the last month, how often have you felt that you were unable to control the important things in your life?</p>
+                                                <div class="pss-options">
+                                                    <label class="pss-option"><input type="radio" name="pss_q2" value="0"><span class="pss-option-label">Never</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q2" value="1"><span class="pss-option-label">Almost Never</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q2" value="2"><span class="pss-option-label">Sometimes</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q2" value="3"><span class="pss-option-label">Fairly Often</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q2" value="4"><span class="pss-option-label">Very Often</span></label>
+                                                </div>
+                                            </div>
+                                            <!-- Question 3 -->
+                                            <div class="pss-question" data-q="3">
+                                                <p class="pss-q-text">3. In the last month, how often have you felt nervous and stressed?</p>
+                                                <div class="pss-options">
+                                                    <label class="pss-option"><input type="radio" name="pss_q3" value="0"><span class="pss-option-label">Never</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q3" value="1"><span class="pss-option-label">Almost Never</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q3" value="2"><span class="pss-option-label">Sometimes</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q3" value="3"><span class="pss-option-label">Fairly Often</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q3" value="4"><span class="pss-option-label">Very Often</span></label>
+                                                </div>
+                                            </div>
+                                            <!-- Question 4 -->
+                                            <div class="pss-question" data-q="4">
+                                                <p class="pss-q-text">4. In the last month, how often have you felt confident about your ability to handle your personal problems?</p>
+                                                <div class="pss-options">
+                                                    <label class="pss-option"><input type="radio" name="pss_q4" value="4"><span class="pss-option-label">Never</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q4" value="3"><span class="pss-option-label">Almost Never</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q4" value="2"><span class="pss-option-label">Sometimes</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q4" value="1"><span class="pss-option-label">Fairly Often</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q4" value="0"><span class="pss-option-label">Very Often</span></label>
+                                                </div>
+                                            </div>
+                                            <!-- Question 5 -->
+                                            <div class="pss-question" data-q="5">
+                                                <p class="pss-q-text">5. In the last month, how often have you felt that things were going your way?</p>
+                                                <div class="pss-options">
+                                                    <label class="pss-option"><input type="radio" name="pss_q5" value="4"><span class="pss-option-label">Never</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q5" value="3"><span class="pss-option-label">Almost Never</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q5" value="2"><span class="pss-option-label">Sometimes</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q5" value="1"><span class="pss-option-label">Fairly Often</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q5" value="0"><span class="pss-option-label">Very Often</span></label>
+                                                </div>
+                                            </div>
+                                            <!-- Question 6 -->
+                                            <div class="pss-question" data-q="6">
+                                                <p class="pss-q-text">6. In the last month, how often have you found that you could not cope with all the things you had to do?</p>
+                                                <div class="pss-options">
+                                                    <label class="pss-option"><input type="radio" name="pss_q6" value="0"><span class="pss-option-label">Never</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q6" value="1"><span class="pss-option-label">Almost Never</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q6" value="2"><span class="pss-option-label">Sometimes</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q6" value="3"><span class="pss-option-label">Fairly Often</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q6" value="4"><span class="pss-option-label">Very Often</span></label>
+                                                </div>
+                                            </div>
+                                            <!-- Question 7 -->
+                                            <div class="pss-question" data-q="7">
+                                                <p class="pss-q-text">7. In the last month, how often have you been able to control irritations in your life?</p>
+                                                <div class="pss-options">
+                                                    <label class="pss-option"><input type="radio" name="pss_q7" value="4"><span class="pss-option-label">Never</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q7" value="3"><span class="pss-option-label">Almost Never</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q7" value="2"><span class="pss-option-label">Sometimes</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q7" value="1"><span class="pss-option-label">Fairly Often</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q7" value="0"><span class="pss-option-label">Very Often</span></label>
+                                                </div>
+                                            </div>
+                                            <!-- Question 8 -->
+                                            <div class="pss-question" data-q="8">
+                                                <p class="pss-q-text">8. In the last month, how often have you felt that you were on top of things?</p>
+                                                <div class="pss-options">
+                                                    <label class="pss-option"><input type="radio" name="pss_q8" value="4"><span class="pss-option-label">Never</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q8" value="3"><span class="pss-option-label">Almost Never</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q8" value="2"><span class="pss-option-label">Sometimes</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q8" value="1"><span class="pss-option-label">Fairly Often</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q8" value="0"><span class="pss-option-label">Very Often</span></label>
+                                                </div>
+                                            </div>
+                                            <!-- Question 9 -->
+                                            <div class="pss-question" data-q="9">
+                                                <p class="pss-q-text">9. In the last month, how often have you been angered because of things that were outside of your control?</p>
+                                                <div class="pss-options">
+                                                    <label class="pss-option"><input type="radio" name="pss_q9" value="0"><span class="pss-option-label">Never</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q9" value="1"><span class="pss-option-label">Almost Never</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q9" value="2"><span class="pss-option-label">Sometimes</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q9" value="3"><span class="pss-option-label">Fairly Often</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q9" value="4"><span class="pss-option-label">Very Often</span></label>
+                                                </div>
+                                            </div>
+                                            <!-- Question 10 -->
+                                            <div class="pss-question" data-q="10">
+                                                <p class="pss-q-text">10. In the last month, how often have you felt difficulties were piling up so high that you could not overcome them?</p>
+                                                <div class="pss-options">
+                                                    <label class="pss-option"><input type="radio" name="pss_q10" value="0"><span class="pss-option-label">Never</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q10" value="1"><span class="pss-option-label">Almost Never</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q10" value="2"><span class="pss-option-label">Sometimes</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q10" value="3"><span class="pss-option-label">Fairly Often</span></label>
+                                                    <label class="pss-option"><input type="radio" name="pss_q10" value="4"><span class="pss-option-label">Very Often</span></label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="pss-result" id="pssResult">
+                                            <div class="pss-score-display">
+                                                <span class="pss-score-value" id="pssScoreValue">--</span>
+                                                <span class="pss-score-label">PSS-10 Score</span>
+                                            </div>
+                                            <div class="pss-interpretation" id="pssInterpretation"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Resilience Score Section -->
+                                <div class="form-group">
+                                    <label class="form-label" for="resilience_score">
+                                        <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                            <path d="M9 12l2 2 4-4"/>
+                                        </svg>
+                                        Resilience Score
+                                        <span class="info-tooltip" title="Resilience is your ability to adapt and bounce back from challenges. Complete the brief reflection below for a personalized score.">&#9432;</span>
+                                    </label>
+
+                                    <!-- Resilience Mode Toggle -->
+                                    <div class="mode-toggle">
+                                        <button type="button" class="mode-btn active" id="resilienceQuizBtn" onclick="switchResilienceMode('quiz')">Guided Reflection</button>
+                                        <button type="button" class="mode-btn" id="resilienceQuickBtn" onclick="switchResilienceMode('quick')">Quick Mode</button>
+                                    </div>
+
+                                    <!-- Quick Mode Input -->
+                                    <div class="quick-mode hidden" id="quickModeResilience">
+                                        <div class="input-wrapper">
+                                            <input type="number" id="resilience_score" name="resilience_score"
+                                                   class="form-input" min="0" max="100" value="50" required>
+                                            <span class="input-suffix">/ 100</span>
+                                        </div>
+                                        <div class="range-labels">
+                                            <span>0 (Feeling fragile)</span>
+                                            <span>100 (Very strong)</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Resilience Quiz Mode -->
+                                    <div class="resilience-quiz-mode" id="resilienceQuizMode">
+                                        <p class="quiz-intro">Rate how much you agree with each statement about today:</p>
+                                        <div class="resilience-questions" id="resilienceQuestions">
+                                            <!-- Question 1 -->
+                                            <div class="resilience-question" data-q="1">
+                                                <p class="resilience-q-text">1. I was able to adapt to changes that came my way today.</p>
+                                                <div class="resilience-options">
+                                                    <label class="resilience-option"><input type="radio" name="res_q1" value="1"><span class="resilience-option-label">Strongly Disagree</span></label>
+                                                    <label class="resilience-option"><input type="radio" name="res_q1" value="2"><span class="resilience-option-label">Disagree</span></label>
+                                                    <label class="resilience-option"><input type="radio" name="res_q1" value="3"><span class="resilience-option-label">Neutral</span></label>
+                                                    <label class="resilience-option"><input type="radio" name="res_q1" value="4"><span class="resilience-option-label">Agree</span></label>
+                                                    <label class="resilience-option"><input type="radio" name="res_q1" value="5"><span class="resilience-option-label">Strongly Agree</span></label>
+                                                </div>
+                                            </div>
+                                            <!-- Question 2 -->
+                                            <div class="resilience-question" data-q="2">
+                                                <p class="resilience-q-text">2. I bounced back quickly from setbacks or difficulties today.</p>
+                                                <div class="resilience-options">
+                                                    <label class="resilience-option"><input type="radio" name="res_q2" value="1"><span class="resilience-option-label">Strongly Disagree</span></label>
+                                                    <label class="resilience-option"><input type="radio" name="res_q2" value="2"><span class="resilience-option-label">Disagree</span></label>
+                                                    <label class="resilience-option"><input type="radio" name="res_q2" value="3"><span class="resilience-option-label">Neutral</span></label>
+                                                    <label class="resilience-option"><input type="radio" name="res_q2" value="4"><span class="resilience-option-label">Agree</span></label>
+                                                    <label class="resilience-option"><input type="radio" name="res_q2" value="5"><span class="resilience-option-label">Strongly Agree</span></label>
+                                                </div>
+                                            </div>
+                                            <!-- Question 3 -->
+                                            <div class="resilience-question" data-q="3">
+                                                <p class="resilience-q-text">3. I felt I could handle whatever came my way today.</p>
+                                                <div class="resilience-options">
+                                                    <label class="resilience-option"><input type="radio" name="res_q3" value="1"><span class="resilience-option-label">Strongly Disagree</span></label>
+                                                    <label class="resilience-option"><input type="radio" name="res_q3" value="2"><span class="resilience-option-label">Disagree</span></label>
+                                                    <label class="resilience-option"><input type="radio" name="res_q3" value="3"><span class="resilience-option-label">Neutral</span></label>
+                                                    <label class="resilience-option"><input type="radio" name="res_q3" value="4"><span class="resilience-option-label">Agree</span></label>
+                                                    <label class="resilience-option"><input type="radio" name="res_q3" value="5"><span class="resilience-option-label">Strongly Agree</span></label>
+                                                </div>
+                                            </div>
+                                            <!-- Question 4 -->
+                                            <div class="resilience-question" data-q="4">
+                                                <p class="resilience-q-text">4. I was able to maintain a positive outlook even during tough moments today.</p>
+                                                <div class="resilience-options">
+                                                    <label class="resilience-option"><input type="radio" name="res_q4" value="1"><span class="resilience-option-label">Strongly Disagree</span></label>
+                                                    <label class="resilience-option"><input type="radio" name="res_q4" value="2"><span class="resilience-option-label">Disagree</span></label>
+                                                    <label class="resilience-option"><input type="radio" name="res_q4" value="3"><span class="resilience-option-label">Neutral</span></label>
+                                                    <label class="resilience-option"><input type="radio" name="res_q4" value="4"><span class="resilience-option-label">Agree</span></label>
+                                                    <label class="resilience-option"><input type="radio" name="res_q4" value="5"><span class="resilience-option-label">Strongly Agree</span></label>
+                                                </div>
+                                            </div>
+                                            <!-- Question 5 -->
+                                            <div class="resilience-question" data-q="5">
+                                                <p class="resilience-q-text">5. I felt supported and connected to others today.</p>
+                                                <div class="resilience-options">
+                                                    <label class="resilience-option"><input type="radio" name="res_q5" value="1"><span class="resilience-option-label">Strongly Disagree</span></label>
+                                                    <label class="resilience-option"><input type="radio" name="res_q5" value="2"><span class="resilience-option-label">Disagree</span></label>
+                                                    <label class="resilience-option"><input type="radio" name="res_q5" value="3"><span class="resilience-option-label">Neutral</span></label>
+                                                    <label class="resilience-option"><input type="radio" name="res_q5" value="4"><span class="resilience-option-label">Agree</span></label>
+                                                    <label class="resilience-option"><input type="radio" name="res_q5" value="5"><span class="resilience-option-label">Strongly Agree</span></label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="resilience-result" id="resilienceResult">
+                                            <div class="resilience-score-display">
+                                                <span class="resilience-score-value" id="resilienceScoreValue">--</span>
+                                                <span class="resilience-score-label">Resilience Score</span>
+                                            </div>
+                                            <div class="resilience-interpretation" id="resilienceInterpretation"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Mood Tags -->
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+                                            <line x1="7" y1="7" x2="7.01" y2="7"/>
+                                        </svg>
+                                        What's affecting your stress? (Optional)
+                                    </label>
+                                    <div class="tag-selector" id="tagSelector">
+                                        <button type="button" class="tag-btn" data-tag="Work Pressure">Work Pressure</button>
+                                        <button type="button" class="tag-btn" data-tag="Sleep Issues">Sleep Issues</button>
+                                        <button type="button" class="tag-btn" data-tag="Health Concern">Health Concern</button>
+                                        <button type="button" class="tag-btn" data-tag="Relationship">Relationship</button>
+                                        <button type="button" class="tag-btn" data-tag="Financial">Financial</button>
+                                        <button type="button" class="tag-btn" data-tag="Other">Other</button>
+                                    </div>
+                                    <input type="hidden" id="selected_tags" name="selected_tags" value="">
+                                </div>
+
+                                <!-- Smart Suggestion -->
+                                <div class="smart-suggestion hidden" id="smartSuggestion">
+                                    <div class="suggestion-header">
+                                        <svg class="suggestion-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <circle cx="12" cy="12" r="10"/>
+                                            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                                            <line x1="12" y1="17" x2="12.01" y2="17"/>
+                                        </svg>
+                                        <span class="suggestion-title" id="suggestionTitle">What's on your mind?</span>
+                                    </div>
+                                    <p class="suggestion-text" id="suggestionText">What triggered this feeling?</p>
+                                </div>
+
+                                <!-- Daily Notes -->
+                                <div class="form-group">
+                                    <label class="form-label" for="daily_notes">
+                                        <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                            <polyline points="14 2 14 8 20 8"/>
+                                            <line x1="16" y1="13" x2="8" y2="13"/>
+                                            <line x1="16" y1="17" x2="8" y2="17"/>
+                                            <polyline points="10 9 9 9 8 9"/>
+                                        </svg>
+                                        Daily Notes / Journal
+                                    </label>
+                                    <textarea id="daily_notes" name="daily_notes" class="form-textarea"
+                                              placeholder="Write about your day, what caused your stress, how you're feeling, any obstacles or challenges you faced..."></textarea>
+                                </div>
+
+                                <!-- Daily Psychological Journal -->
+                                <div class="journal-section">
+                                    <div class="journal-header">
+                                        <h3 class="journal-title">Daily Psychological Journal</h3>
+                                        <p class="journal-subtitle">Reflect and process your day</p>
+                                    </div>
+
+                                    <!-- Daily Intention -->
+                                    <div class="form-group" id="intentionSection">
+                                        <label class="form-label" for="daily_intention">
+                                            <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <circle cx="12" cy="12" r="10"/>
+                                                <circle cx="12" cy="12" r="6"/>
+                                                <circle cx="12" cy="12" r="2"/>
+                                            </svg>
+                                            Daily Intention
+                                        </label>
+                                        <input type="text" id="daily_intention" name="daily_intention" class="form-input journal-input"
+                                               placeholder="What is your focus for today?">
+                                    </div>
+
+                                    <!-- Gratitude Log -->
+                                    <div class="form-group gratitude-section">
+                                        <label class="form-label">
+                                            <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                            </svg>
+                                            Gratitude Log
+                                        </label>
+                                        <div class="gratitude-inputs">
+                                            <input type="text" id="gratitude_1" name="gratitude_1" class="form-input gratitude-input"
+                                                   placeholder="I am grateful for #1...">
+                                            <input type="text" id="gratitude_2" name="gratitude_2" class="form-input gratitude-input"
+                                                   placeholder="I am grateful for #2...">
+                                            <input type="text" id="gratitude_3" name="gratitude_3" class="form-input gratitude-input"
+                                                   placeholder="I am grateful for #3...">
+                                        </div>
+                                    </div>
+
+                                    <!-- Win of the Day -->
+                                    <div class="form-group">
+                                        <label class="form-label" for="win_of_day">
+                                            <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                            </svg>
+                                            Win of the Day
+                                        </label>
+                                        <input type="text" id="win_of_day" name="win_of_day" class="form-input journal-input"
+                                               placeholder="One small achievement today...">
+                                    </div>
+
+                                    <!-- Emotional Release -->
+                                    <div class="form-group">
+                                        <label class="form-label" for="emotional_release">
+                                            <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                                            </svg>
+                                            Emotional Release
+                                        </label>
+                                        <textarea id="emotional_release" name="emotional_release" class="form-textarea journal-textarea"
+                                                  placeholder="Write freely, no filter needed..."></textarea>
+                                    </div>
+
+                                    <!-- Lesson Learned -->
+                                    <div class="form-group">
+                                        <label class="form-label" for="lesson_learned">
+                                            <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                                                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                                            </svg>
+                                            Lesson Learned
+                                        </label>
+                                        <textarea id="lesson_learned" name="lesson_learned" class="form-textarea journal-textarea"
+                                                  placeholder="What did today teach you?"></textarea>
+                                    </div>
+
+                                    <!-- Micro-Habit Tracker -->
+                                    <div class="habit-tracker">
+                                        <div class="habit-header">
+                                            <h3 class="habit-title">Daily Micro-Habits</h3>
+                                            <p class="habit-subtitle">Track your daily wellness habits</p>
+                                        </div>
+                                        <!-- Habit Nudge: All habits unchecked -->
+                                        <div class="habit-nudge hidden" id="habitNudge">
+                                            <div class="habit-nudge-icon">💪</div>
+                                            <p class="habit-nudge-text">You've got this! Pick one habit to start with today.</p>
+                                            <button class="habit-nudge-btn" onclick="focusFirstHabit()">Start Small</button>
+                                        </div>
+                                        <div class="habit-list" id="habitList">
+                                            <div class="habit-item" data-habit="meditation">
+                                                <label class="habit-checkbox">
+                                                    <input type="checkbox" id="habit_meditation">
+                                                    <span class="habit-check"></span>
+                                                </label>
+                                                <div class="habit-content">
+                                                    <div class="habit-name">
+                                                        <svg class="habit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                            <circle cx="12" cy="12" r="10"/>
+                                                            <path d="M12 6v6l4 2"/>
+                                                        </svg>
+                                                        5 min breathing / meditation
+                                                    </div>
+                                                    <div class="habit-streak" id="streak_meditation"></div>
+                                                </div>
+                                            </div>
+                                            <div class="habit-item" data-habit="gratitude">
+                                                <label class="habit-checkbox">
+                                                    <input type="checkbox" id="habit_gratitude">
+                                                    <span class="habit-check"></span>
+                                                </label>
+                                                <div class="habit-content">
+                                                    <div class="habit-name">
+                                                        <svg class="habit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                                        </svg>
+                                                        Write 1 thing I am grateful for
+                                                    </div>
+                                                    <div class="habit-streak" id="streak_gratitude"></div>
+                                                </div>
+                                            </div>
+                                            <div class="habit-item" data-habit="exercise">
+                                                <label class="habit-checkbox">
+                                                    <input type="checkbox" id="habit_exercise">
+                                                    <span class="habit-check"></span>
+                                                </label>
+                                                <div class="habit-content">
+                                                    <div class="habit-name">
+                                                        <svg class="habit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                            <path d="M18 20V10M12 20V4M6 20v-6"/>
+                                                        </svg>
+                                                        10 min physical movement
+                                                    </div>
+                                                    <div class="habit-streak" id="streak_exercise"></div>
+                                                </div>
+                                            </div>
+                                            <div class="habit-item" data-habit="noscreen">
+                                                <label class="habit-checkbox">
+                                                    <input type="checkbox" id="habit_noscreen">
+                                                    <span class="habit-check"></span>
+                                                </label>
+                                                <div class="habit-content">
+                                                    <div class="habit-name">
+                                                        <svg class="habit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                                                            <line x1="8" y1="21" x2="16" y2="21"/>
+                                                            <line x1="12" y1="17" x2="12" y2="21"/>
+                                                        </svg>
+                                                        No screen 30 min before sleep
+                                                    </div>
+                                                    <div class="habit-streak" id="streak_noscreen"></div>
+                                                </div>
+                                            </div>
+                                            <div class="habit-item" data-habit="water">
+                                                <label class="habit-checkbox">
+                                                    <input type="checkbox" id="habit_water">
+                                                    <span class="habit-check"></span>
+                                                </label>
+                                                <div class="habit-content">
+                                                    <div class="habit-name">
+                                                        <svg class="habit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                                                        </svg>
+                                                        Drink 8 glasses of water
+                                                    </div>
+                                                    <div class="habit-streak" id="streak_water"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="habit-weekly">
+                                            <h4 class="weekly-title">This Week</h4>
+                                            <div class="weekly-bars" id="weeklyBars">
+                                                <!-- Populated by JS -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- CBT Thought Reframing Section -->
+                                <div class="cbt-section">
+                                    <div class="cbt-header">
+                                        <h3 class="cbt-title">Reframe Your Thoughts</h3>
+                                        <p class="cbt-subtitle">Use CBT techniques to transform negative thoughts</p>
+                                    </div>
+
+                                    <!-- Step Indicators -->
+                                    <div class="cbt-steps-indicator">
+                                        <div class="step-dot active" data-step="1">1</div>
+                                        <div class="step-line"></div>
+                                        <div class="step-dot" data-step="2">2</div>
+                                        <div class="step-line"></div>
+                                        <div class="step-dot" data-step="3">3</div>
+                                        <div class="step-line"></div>
+                                        <div class="step-dot" data-step="4">4</div>
+                                    </div>
+
+                                    <!-- Step 1: Negative Thought -->
+                                    <div class="cbt-step active" id="cbtStep1">
+                                        <div class="cbt-card">
+                                            <h4 class="cbt-card-title">What negative thought are you having?</h4>
+                                            <p class="cbt-card-hint">Write down the thought that's troubling you</p>
+                                            <textarea class="form-textarea cbt-textarea" id="negativeThought" placeholder="I'm feeling like I can't handle this situation..."></textarea>
+                                            <button type="button" class="cbt-next-btn" onclick="cbtNextStep(1)">Continue</button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Step 2: CBT Questions -->
+                                    <div class="cbt-step" id="cbtStep2">
+                                        <div class="cbt-card">
+                                            <h4 class="cbt-card-title">Examine Your Thought</h4>
+
+                                            <div class="cbt-question">
+                                                <label class="cbt-question-label">Is this a fact or an assumption?</label>
+                                                <div class="cbt-radio-group">
+                                                    <label class="cbt-radio">
+                                                        <input type="radio" name="thoughtType" value="fact">
+                                                        <span class="cbt-radio-mark"></span>
+                                                        Fact
+                                                    </label>
+                                                    <label class="cbt-radio">
+                                                        <input type="radio" name="thoughtType" value="assumption">
+                                                        <span class="cbt-radio-mark"></span>
+                                                        Assumption
+                                                    </label>
+                                                    <label class="cbt-radio">
+                                                        <input type="radio" name="thoughtType" value="not_sure">
+                                                        <span class="cbt-radio-mark"></span>
+                                                        Not Sure
+                                                    </label>
+                                                </div>
+                                            </div>
+
+                                            <div class="cbt-question">
+                                                <label class="cbt-question-label">What evidence supports the opposite?</label>
+                                                <textarea class="form-textarea cbt-textarea" id="evidenceOpposite" placeholder="Think of times when things worked out, or when you handled similar situations well..."></textarea>
+                                            </div>
+
+                                            <div class="cbt-question">
+                                                <label class="cbt-question-label">What would you say to a friend having this thought?</label>
+                                                <textarea class="form-textarea cbt-textarea" id="friendAdvice" placeholder="If a close friend came to you with this worry, what would you tell them?"></textarea>
+                                            </div>
+
+                                            <div class="cbt-btn-row">
+                                                <button type="button" class="cbt-back-btn" onclick="cbtPrevStep(2)">Back</button>
+                                                <button type="button" class="cbt-next-btn" onclick="cbtNextStep(2)">Generate Reframe</button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Step 3: Reframed Thought -->
+                                    <div class="cbt-step" id="cbtStep3">
+                                        <div class="cbt-card">
+                                            <h4 class="cbt-card-title">Your Reframed Thought</h4>
+                                            <p class="cbt-card-hint">Here's a more balanced perspective based on your answers</p>
+                                            <textarea class="form-textarea cbt-textarea" id="reframedThought"></textarea>
+                                            <div class="cbt-btn-row">
+                                                <button type="button" class="cbt-back-btn" onclick="cbtPrevStep(3)">Back</button>
+                                                <button type="button" class="cbt-next-btn" onclick="cbtNextStep(3)">Save Affirmation</button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Step 4: Saved -->
+                                    <div class="cbt-step" id="cbtStep4">
+                                        <div class="cbt-card">
+                                            <div class="cbt-success">
+                                                <div class="cbt-success-icon">&#10003;</div>
+                                                <h4 class="cbt-success-title">Affirmation Saved!</h4>
+                                                <p class="cbt-success-text">Your affirmation has been added to your collection.</p>
+                                            </div>
+                                            <button type="button" class="cbt-next-btn" onclick="cbtReset()">Reframe Another Thought</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="submit-btn" id="submitBtn">
+                                    <span class="btn-text">Analyze Stress Level</span>
+                                    <span class="btn-loader hidden">
+                                        <svg class="spinner" viewBox="0 0 24 24">
+                                            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="60" stroke-linecap="round"/>
+                                        </svg>
+                                    </span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Results Section -->
+                <section class="results-section hidden" id="resultsSection">
+                    <div class="card result-card">
+                        <div class="card-header">
+                            <h2 class="card-title">Analysis Results</h2>
+                        </div>
+                        <div class="card-content">
+                            <div class="result-display">
+                                <div class="result-status" id="resultStatus">
+                                    <span class="status-indicator" id="statusIndicator"></span>
+                                    <span class="status-text" id="statusText">Normal</span>
+                                </div>
+                                <div class="result-confidence">
+                                    <span class="confidence-value" id="confidenceValue">85%</span>
+                                    <span class="confidence-label">Confidence</span>
+                                </div>
+                            </div>
+
+                            <div class="risk-assessment">
+                                <h3 class="risk-title">Risk Assessment</h3>
+                                <div class="risk-badge" id="riskBadge">
+                                    <span class="risk-level" id="riskLevel">Medium</span>
+                                </div>
+                            </div>
+
+                            <div class="input-summary">
+                                <h3 class="summary-title">Your Inputs</h3>
+                                <div class="summary-grid" id="inputSummary">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+
+                            <!-- Saved Note Display -->
+                            <div class="saved-note hidden" id="savedNoteSection">
+                                <h3 class="note-title">Your Journal Entry</h3>
+                                <div class="note-tags" id="noteTags">
+                                    <!-- Populated by JS -->
+                                </div>
+                                <p class="note-content" id="noteContent">
+                                    <!-- Populated by JS -->
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Data Insights Section -->
+                <section class="insights-section" id="insightsSection">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Data Insights</h2>
+                            <p class="card-description">Analysis of mood and stress patterns from your entries</p>
+                        </div>
+                        <div class="card-content">
+                            <!-- Empty State: No Data -->
+                            <div class="empty-state hidden" id="emptyStateNoData">
+                                <div class="empty-state-icon">🌱</div>
+                                <h3 class="empty-state-title">Start Your First Log</h3>
+                                <p class="empty-state-description">Begin tracking your wellness journey today. Each entry helps you understand yourself better.</p>
+                                <button class="empty-state-action" onclick="scrollToForm()">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    </svg>
+                                    Log Now
+                                </button>
+                            </div>
+
+                            <!-- Empty State: < 7 Days Data -->
+                            <div class="empty-progress hidden" id="emptyStateProgress">
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar-fill" id="progressBarFill" style="width: 0%"></div>
+                                </div>
+                                <p class="progress-text" id="progressText">Keep going! Weekly report unlocks in <strong>0</strong> days</p>
+                            </div>
+
+                            <!-- Resilience Trend Badge (shown when data exists) -->
+                            <div class="resilience-trend-container hidden" id="resilienceTrendContainer">
+                                <div class="resilience-trend-badge" id="resilienceTrendBadge">
+                                    <span class="trend-icon" id="trendIcon">--</span>
+                                    <span class="trend-text" id="trendText">Calculating...</span>
+                                </div>
+                                <p class="resilience-trend-desc">14-day resilience trend based on your entries</p>
+                            </div>
+
+                            <!-- Calendar Heatmap Section -->
+                            <div class="heatmap-section hidden" id="heatmapSection">
+                                <div class="heatmap-header">
+                                    <h3 class="heatmap-title">Stress Calendar</h3>
+                                    <div class="heatmap-legend">
+                                        <span class="heatmap-legend-item"><span class="heatmap-color low"></span> Low</span>
+                                        <span class="heatmap-legend-item"><span class="heatmap-color moderate"></span> Moderate</span>
+                                        <span class="heatmap-legend-item"><span class="heatmap-color high"></span> High</span>
+                                        <span class="heatmap-legend-item"><span class="heatmap-color none"></span> No data</span>
+                                    </div>
+                                </div>
+                                <div class="heatmap-weeks" id="heatmapWeeks">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+
+                            <!-- 30-Day Trend Line -->
+                            <div class="trend-section hidden" id="trendSection">
+                                <div class="trend-header">
+                                    <h3 class="trend-title">30-Day Stress Trend</h3>
+                                    <span class="trend-period" id="trendPeriod">Last 30 days</span>
+                                </div>
+                                <div class="trend-chart-container">
+                                    <svg class="trend-line" id="trendLineChart" viewBox="0 0 300 120" preserveAspectRatio="none">
+                                        <defs>
+                                            <linearGradient id="trendGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                                <stop offset="0%" style="stop-color:var(--primary);stop-opacity:0.4"/>
+                                                <stop offset="100%" style="stop-color:var(--primary);stop-opacity:0"/>
+                                            </linearGradient>
+                                        </defs>
+                                    </svg>
+                                </div>
+                                <div class="trend-avg" id="trendAvg">
+                                    <div class="trend-avg-item">
+                                        <div class="trend-avg-value" id="avgStress">--</div>
+                                        <div class="trend-avg-label">Avg Stress</div>
+                                    </div>
+                                    <div class="trend-avg-item">
+                                        <div class="trend-avg-value" id="avgSleep">--</div>
+                                        <div class="trend-avg-label">Avg Sleep</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Correlation Chart -->
+                            <div class="correlation-section hidden" id="correlationSection">
+                                <h3 class="correlation-title">Sleep vs Stress Correlation</h3>
+                                <p class="correlation-subtitle">Does more sleep = lower stress for you?</p>
+                                <div class="correlation-chart" id="correlationChart">
+                                    <!-- Populated by JS -->
+                                </div>
+                                <p class="correlation-axis-label">Sleep Hours →</p>
+                                <div class="correlation-insight" id="correlationInsight">
+                                    Analyzing your data...
+                                </div>
+                            </div>
+
+                            <div class="insights-grid" id="insightsGrid">
+                                <div class="insight-card wide">
+                                    <h3 class="insight-title">Resilience vs Stress Over Time</h3>
+                                    <div class="resilience-chart-container">
+                                        <div class="chart-legend">
+                                            <span class="legend-item resilience"><span class="legend-dot"></span>Resilience</span>
+                                            <span class="legend-item stress"><span class="legend-dot"></span>Stress</span>
+                                        </div>
+                                        <div class="line-chart" id="resilienceStressChart">
+                                            <!-- Populated by JS -->
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="insight-card">
+                                    <h3 class="insight-title">Mood Distribution</h3>
+                                    <div class="mood-chart" id="moodChart">
+                                        <!-- Populated by JS -->
+                                    </div>
+                                </div>
+                                <div class="insight-card">
+                                    <h3 class="insight-title">Stress Distribution</h3>
+                                    <div class="stress-chart" id="stressChart">
+                                        <!-- Populated by JS -->
+                                    </div>
+                                </div>
+                                <div class="insight-card">
+                                    <h3 class="insight-title">Top Moods</h3>
+                                    <ul class="top-list" id="topMoods">
+                                        <!-- Populated by JS -->
+                                    </ul>
+                                </div>
+                                <div class="insight-card">
+                                    <h3 class="insight-title">Top Activities</h3>
+                                    <ul class="top-list" id="topActivities">
+                                        <!-- Populated by JS -->
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="analysis-summary" id="analysisSummary">
+                                <h3 class="summary-heading">Analysis Summary</h3>
+                                <p class="summary-text" id="summaryText">Loading...</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- My Affirmations Section -->
+                <section class="affirmations-section" id="affirmationsSection">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">My Affirmations</h2>
+                            <p class="card-description">Your personal collection of reframed thoughts</p>
+                        </div>
+                        <div class="card-content">
+                            <div class="affirmations-list" id="affirmationsList">
+                                <!-- Populated by JS -->
+                            </div>
+                            <div class="no-affirmations" id="noAffirmations">
+                                <p>No affirmations yet. Complete the thought reframing exercise to add your first affirmation.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Info Cards -->
+                <section class="info-section">
+                    <div class="info-grid">
+                        <div class="info-card">
+                            <div class="info-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <path d="M12 6v6l4 2"/>
+                                </svg>
+                            </div>
+                            <h3 class="info-title">Quick Results</h3>
+                            <p class="info-text">Get instant stress level analysis based on your health metrics</p>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                                </svg>
+                            </div>
+                            <h3 class="info-title">Quantum Powered</h3>
+                            <p class="info-text">Utilizing hybrid classical-quantum machine learning technology</p>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                </svg>
+                            </div>
+                            <h3 class="info-title">Privacy First</h3>
+                            <p class="info-text">Your data is processed securely and never stored</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <p class="footer-text">Quantum Mind - Stress Level Prediction using QML</p>
+                <p class="footer-subtext">Proof of Concept Project | Google Cloud Platform</p>
+                <div class="export-buttons">
+                    <button class="export-btn" onclick="exportData('json')">
+                        <svg class="export-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        Export JSON
+                    </button>
+                    <button class="export-btn" onclick="exportData('csv')">
+                        <svg class="export-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        Export CSV
+                    </button>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Load scripts in dependency order -->
+    <!-- constants.js must load first (defines QuantumMindConstants) -->
+    <script src="/static/js/constants.js"></script>
+    <!-- AppContext.js uses QuantumMindConstants -->
+    <script src="/static/js/AppContext.js"></script>
+    <!-- hooks.js provides custom hooks -->
+    <script src="/static/js/hooks.js"></script>
+    <!-- ErrorBoundary.js for error handling -->
+    <script src="/static/js/ErrorBoundary.js"></script>
+    <!-- SkeletonLoader.js for loading states -->
+    <script src="/static/js/SkeletonLoader.js"></script>
+    <!-- app.js (main application logic) -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

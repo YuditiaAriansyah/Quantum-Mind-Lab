@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Report - Quantum Mind</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="20" cy="20" r="18" stroke="currentColor" stroke-width="2"/>
+                        <circle cx="20" cy="20" r="8" fill="currentColor"/>
+                        <circle cx="20" cy="8" r="3" fill="currentColor"/>
+                        <circle cx="20" cy="32" r="3" fill="currentColor"/>
+                        <circle cx="8" cy="20" r="3" fill="currentColor"/>
+                        <circle cx="32" cy="20" r="3" fill="currentColor"/>
+                    </svg>
+                    <span class="logo-text">Quantum Mind</span>
+                </div>
+                <nav class="nav">
+                    <a href="/" class="nav-link">Predict</a>
+                    <a href="/weekly-report" class="nav-link active">Weekly Report</a>
+                    <a href="/about" class="nav-link">About</a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main">
+            <div class="container container-wide">
+                <!-- Hero Section -->
+                <section class="hero">
+                    <h1 class="hero-title">Weekly Insight Report</h1>
+                    <p class="hero-subtitle">Your personalized wellness summary and recommendations</p>
+                </section>
+
+                <!-- Loading State -->
+                <div id="loadingState" class="card">
+                    <div class="card-content" style="text-align: center; padding: 3rem;">
+                        <div class="spinner" style="width: 40px; height: 40px; margin: 0 auto 1rem;"></div>
+                        <p style="color: var(--text-secondary);">Analyzing your week...</p>
+                    </div>
+                </div>
+
+                <!-- Error State -->
+                <div id="errorState" class="card hidden">
+                    <div class="card-content" style="text-align: center; padding: 3rem;">
+                        <p style="color: var(--danger);" id="errorMessage">Unable to load report</p>
+                        <a href="/weekly-report" class="back-link" style="margin-top: 1rem; display: inline-block;">Try Again</a>
+                    </div>
+                </div>
+
+                <!-- Report Content -->
+                <div id="reportContent" class="hidden">
+                    <!-- Stress Comparison -->
+                    <section class="report-section">
+                        <div class="report-grid">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h2 class="card-title">Stress Level Comparison</h2>
+                                </div>
+                                <div class="card-content">
+                                    <div class="stress-comparison">
+                                        <div class="stress-week">
+                                            <span class="stress-week-label">This Week</span>
+                                            <span class="stress-week-value" id="avgStressThis">--</span>
+                                        </div>
+                                        <div class="stress-indicator" id="stressIndicator">
+                                            <span class="indicator-arrow"></span>
+                                            <span class="indicator-value" id="stressChange">--</span>
+                                        </div>
+                                        <div class="stress-week">
+                                            <span class="stress-week-label">Last Week</span>
+                                            <span class="stress-week-value" id="avgStressLast">--</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Best/Worst Days -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <h2 class="card-title">Stress Highlights</h2>
+                                </div>
+                                <div class="card-content">
+                                    <div class="day-highlights">
+                                        <div class="highlight-item best">
+                                            <div class="highlight-icon">&#127942;</div>
+                                            <div class="highlight-info">
+                                                <span class="highlight-label">Best Day</span>
+                                                <span class="highlight-value" id="bestDay">--</span>
+                                            </div>
+                                        </div>
+                                        <div class="highlight-item worst">
+                                            <div class="highlight-icon">&#128546;</div>
+                                            <div class="highlight-info">
+                                                <span class="highlight-label">Worst Day</span>
+                                                <span class="highlight-value" id="worstDay">--</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Sleep Trend Chart -->
+                    <section class="report-section">
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title">Sleep Quality Trend</h2>
+                                <p class="card-description">Hours of sleep per day this week</p>
+                            </div>
+                            <div class="card-content">
+                                <div class="sleep-chart" id="sleepChart">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Habit Completion -->
+                    <section class="report-section">
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title">Habit Completion Rate</h2>
+                                <p class="card-description">Percentage of days you completed each habit</p>
+                            </div>
+                            <div class="card-content">
+                                <div class="habit-completion">
+                                    <div class="overall-rate">
+                                        <span class="rate-circle" id="overallRate">--%</span>
+                                        <span class="rate-label">Overall Completion</span>
+                                    </div>
+                                    <div class="habit-bars" id="habitBars">
+                                        <!-- Populated by JS -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Mood Summary -->
+                    <section class="report-section">
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title">Mood Summary</h2>
+                            </div>
+                            <div class="card-content">
+                                <div class="mood-summary">
+                                    <div class="mood-badge" id="mostCommonMood">--</div>
+                                    <p class="mood-desc">Most common mood this week</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Recommendations -->
+                    <section class="report-section">
+                        <div class="card recommendations-card">
+                            <div class="card-header">
+                                <h2 class="card-title">Personalized Recommendations</h2>
+                                <p class="card-description">Based on your weekly patterns</p>
+                            </div>
+                            <div class="card-content">
+                                <div class="recommendations-list" id="recommendationsList">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Back Link -->
+                <section class="back-section">
+                    <a href="/" class="back-link">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 12H5M12 19l-7-7 7-7"/>
+                        </svg>
+                        Back to Prediction
+                    </a>
+                </section>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <p class="footer-text">Quantum Mind - Stress Level Prediction using QML</p>
+                <p class="footer-subtext">Proof of Concept Project | Google Cloud Platform</p>
+            </div>
+        </footer>
+    </div>
+
+    <style>
+        .report-section {
+            margin-bottom: 2rem;
+        }
+
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .report-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .stress-comparison {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+        }
+
+        .stress-week {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stress-week-label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .stress-week-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--primary);
+        }
+
+        .stress-indicator {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .indicator-arrow {
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+        }
+
+        .stress-indicator.up .indicator-arrow {
+            border-bottom: 12px solid var(--danger);
+        }
+
+        .stress-indicator.down .indicator-arrow {
+            border-top: 12px solid var(--success);
+        }
+
+        .indicator-value {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .stress-indicator.up .indicator-value {
+            color: var(--danger);
+        }
+
+        .stress-indicator.down .indicator-value {
+            color: var(--success);
+        }
+
+        .day-highlights {
+            display: flex;
+            justify-content: space-around;
+            gap: 1rem;
+        }
+
+        .highlight-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            border-radius: var(--radius-sm);
+            flex: 1;
+        }
+
+        .highlight-item.best {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--success);
+        }
+
+        .highlight-item.worst {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--danger);
+        }
+
+        .highlight-icon {
+            font-size: 1.5rem;
+        }
+
+        .highlight-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .highlight-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .highlight-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .sleep-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 150px;
+            gap: 0.5rem;
+            padding: 1rem 0;
+        }
+
+        .sleep-bar-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            flex: 1;
+        }
+
+        .sleep-bar {
+            width: 100%;
+            max-width: 50px;
+            background: linear-gradient(180deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 4px 4px 0 0;
+            transition: height 0.5s ease;
+        }
+
+        .sleep-bar-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .sleep-bar-value {
+            font-size: 0.75rem;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-primary);
+        }
+
+        .habit-completion {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        @media (max-width: 640px) {
+            .habit-completion {
+                flex-direction: column;
+            }
+        }
+
+        .overall-rate {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .rate-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary) var(--rate, 0%), var(--bg-input) var(--rate, 0%));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-primary);
+        }
+
+        .rate-label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .habit-bars {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .habit-bar-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .habit-bar-label {
+            width: 100px;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .habit-bar-track {
+            flex: 1;
+            height: 12px;
+            background: var(--bg-input);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .habit-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+
+        .habit-bar-value {
+            width: 50px;
+            font-size: 0.875rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-primary);
+            text-align: right;
+        }
+
+        .mood-summary {
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .mood-badge {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background: rgba(99, 102, 241, 0.1);
+            border: 2px solid var(--primary);
+            border-radius: 50px;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--primary);
+            text-transform: capitalize;
+            margin-bottom: 0.75rem;
+        }
+
+        .mood-desc {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .recommendations-card {
+            border-color: var(--primary);
+        }
+
+        .recommendations-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .recommendation-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--bg-input);
+            border-radius: var(--radius-sm);
+            border-left: 4px solid var(--primary);
+        }
+
+        .recommendation-item:nth-child(1) {
+            border-left-color: var(--primary);
+        }
+
+        .recommendation-item:nth-child(2) {
+            border-left-color: var(--secondary);
+        }
+
+        .recommendation-item:nth-child(3) {
+            border-left-color: var(--warning);
+        }
+
+        .recommendation-icon {
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .recommendation-text {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+    </style>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', loadWeeklyReport);
+
+        async function loadWeeklyReport() {
+            const loadingState = document.getElementById('loadingState');
+            const errorState = document.getElementById('errorState');
+            const reportContent = document.getElementById('reportContent');
+
+            try {
+                const response = await fetch('/api/weekly-report');
+                const data = await response.json();
+
+                if (data.status !== 'success') {
+                    throw new Error(data.error || 'Failed to load report');
+                }
+
+                renderReport(data);
+                loadingState.classList.add('hidden');
+                reportContent.classList.remove('hidden');
+            } catch (error) {
+                console.error('Weekly report error:', error);
+                loadingState.classList.add('hidden');
+                errorState.classList.remove('hidden');
+                document.getElementById('errorMessage').textContent = error.message || 'Unable to load report';
+            }
+        }
+
+        function renderReport(data) {
+            const week = data.this_week;
+
+            document.getElementById('avgStressThis').textContent = week.avg_stress.toFixed(1);
+            document.getElementById('avgStressLast').textContent = week.avg_stress_last.toFixed(1);
+
+            const stressIndicator = document.getElementById('stressIndicator');
+            const stressChangeEl = document.getElementById('stressChange');
+
+            stressIndicator.className = 'stress-indicator ' + week.stress_direction;
+            if (week.stress_direction === 'up') {
+                stressChangeEl.textContent = '+' + week.stress_change.toFixed(1);
+            } else if (week.stress_direction === 'down') {
+                stressChangeEl.textContent = week.stress_change.toFixed(1);
+            } else {
+                stressChangeEl.textContent = '0';
+            }
+
+            document.getElementById('bestDay').textContent = week.best_day || '--';
+            document.getElementById('worstDay').textContent = week.worst_day || '--';
+
+            renderSleepChart(week.sleep_trend);
+
+            document.getElementById('mostCommonMood').textContent = week.most_common_mood;
+
+            const overallRate = week.habit_completion_rate;
+            document.getElementById('overallRate').textContent = overallRate.toFixed(0) + '%';
+            document.getElementById('overallRate').style.setProperty('--rate', overallRate + '%');
+
+            renderHabitBars(week.habit_rates);
+
+            renderRecommendations(data.recommendations);
+        }
+
+        function renderSleepChart(sleepTrend) {
+            const container = document.getElementById('sleepChart');
+            const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+            const maxHours = 10;
+
+            container.innerHTML = days.map(day => {
+                const hours = sleepTrend[day] || 0;
+                const heightPercent = (hours / maxHours) * 100;
+                return `
+                    <div class="sleep-bar-container">
+                        <span class="sleep-bar-value">${hours}h</span>
+                        <div class="sleep-bar" style="height: ${heightPercent}%;"></div>
+                        <span class="sleep-bar-label">${day.substring(0, 3)}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderHabitBars(habitRates) {
+            const container = document.getElementById('habitBars');
+            const habitNames = {
+                meditation: 'Meditation',
+                gratitude: 'Gratitude',
+                exercise: 'Exercise',
+                noscreen: 'No Screen',
+                water: 'Hydration'
+            };
+
+            container.innerHTML = Object.entries(habitRates).map(([habit, rate]) => `
+                <div class="habit-bar-item">
+                    <span class="habit-bar-label">${habitNames[habit] || habit}</span>
+                    <div class="habit-bar-track">
+                        <div class="habit-bar-fill" style="width: ${rate}%;"></div>
+                    </div>
+                    <span class="habit-bar-value">${rate.toFixed(0)}%</span>
+                </div>
+            `).join('');
+        }
+
+        function renderRecommendations(recommendations) {
+            const container = document.getElementById('recommendationsList');
+            const icons = ['\u2728', '\u2728', '\u2728'];
+
+            container.innerHTML = recommendations.map((rec, i) => `
+                <div class="recommendation-item">
+                    <span class="recommendation-icon">${icons[i] || '\u2728'}</span>
+                    <p class="recommendation-text">${rec}</p>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
