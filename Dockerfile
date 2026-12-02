@@ -1,49 +1,32 @@
-# Quantum Mind - Dockerfile for Google Cloud Run
+# Quantum Mind - Dockerfile for Hugging Face Spaces (Docker SDK)
+# Also runs anywhere Docker runs: docker build -t quantum-mind . && docker run -p 8080:8080 quantum-mind
 
-# Use Python 3.11 runtime
 FROM python:3.11-slim
 
-# Set environment variables
-ENV PORT=8080
-ENV FLASK_APP=app.py
-ENV FLASK_ENV=production
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
-ENV APP_BASE_DIR=/app
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PORT=8080
 
-# Set work directory
-WORKDIR /app
+# Spaces run the container as UID 1000; the app writes its SQLite DB,
+# backups, logs and model registry under web_app/, so that user must own it.
+RUN useradd -m -u 1000 user
+USER user
+ENV PATH="/home/user/.local/bin:$PATH"
+WORKDIR /home/user/app
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc \
-    && rm -rf /var/lib/apt/lists/*
+COPY --chown=user web_app/requirements.txt .
+RUN pip install --no-cache-dir --user -r requirements.txt
 
-# Copy requirements first for better caching
-COPY requirements.txt .
+COPY --chown=user web_app/ ./web_app/
 
-# Install Python dependencies
-RUN pip install --no-cache-dir -r requirements.txt
+# app.py imports sibling modules (database, constants, ...), so run from web_app/
+WORKDIR /home/user/app/web_app
 
-# Copy application code
-COPY web_app/ ./web_app/
-COPY src/ ./src/
-
-# Copy data files - use web_app/data/raw since files exist there
-COPY web_app/data/ ./web_app/data/
-
-# Debug: verify data files exist
-RUN ls -laR /app/web_app/data/ || echo "Data directory not found"
-
-# Create models directory
-RUN mkdir -p /app/web_app/models
-
-# Expose port
 EXPOSE 8080
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8080/api/health')" || exit 1
+HEALTHCHECK --interval=30s --timeout=3s --start-period=30s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')" || exit 1
 
-# Run the application
-CMD ["python", "-m", "gunicorn", "--bind", ":8080", "--workers", "2", "--threads", "4", "web_app.app:app"]
+# One worker: SQLite file + in-memory rate limiter + model loaded at import
+# stay consistent; threads handle concurrency.
+CMD ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "1", "--threads", "4", "--timeout", "120", "app:app"]

@@ -47,3 +47,10 @@ models/*.json
 # Test files
 tests/
 test_*.py
+
+# Local user data - never ship (accounts, journal entries, backups, logs)
+**/*.db
+**/*.db-journal
+web_app/data/user_entries/
+web_app/data/backups/
+web_app/logs/

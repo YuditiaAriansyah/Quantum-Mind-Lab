@@ -36,7 +36,7 @@ class User(UserMixin):
         row = cursor.fetchone()
         conn.close()
         if row:
-            return User(row['id'], row['username'], row['email'], row['password_hash'], row['created_at'], row['last_login'], row.get('onboarding_completed', 0))
+            return User(row['id'], row['username'], row['email'], row['password_hash'], row['created_at'], row['last_login'], row['onboarding_completed'] if 'onboarding_completed' in row.keys() else 0)
         return None
 
     @staticmethod
@@ -48,7 +48,7 @@ class User(UserMixin):
         row = cursor.fetchone()
         conn.close()
         if row:
-            return User(row['id'], row['username'], row['email'], row['password_hash'], row['created_at'], row['last_login'], row.get('onboarding_completed', 0))
+            return User(row['id'], row['username'], row['email'], row['password_hash'], row['created_at'], row['last_login'], row['onboarding_completed'] if 'onboarding_completed' in row.keys() else 0)
         return None
 
     @staticmethod
@@ -60,7 +60,7 @@ class User(UserMixin):
         row = cursor.fetchone()
         conn.close()
         if row:
-            return User(row['id'], row['username'], row['email'], row['password_hash'], row['created_at'], row['last_login'], row.get('onboarding_completed', 0))
+            return User(row['id'], row['username'], row['email'], row['password_hash'], row['created_at'], row['last_login'], row['onboarding_completed'] if 'onboarding_completed' in row.keys() else 0)
         return None
 
     def set_password(self, password: str) -> None:

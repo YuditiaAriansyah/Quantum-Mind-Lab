@@ -83,11 +83,19 @@ class VQCClassifier:
         self._history = {'loss': [], 'accuracy': []}
 
     def _create_feature_map(self, n_features: int) -> QuantumCircuit:
-        """Create feature map circuit."""
-        if n_features <= self.n_qubits:
-            return ZZFeatureMap(feature_dimension=n_features, reps=1)
-        else:
-            return ZZFeatureMap(feature_dimension=n_features, reps=1)
+        """Create feature map circuit.
+
+        'angle' (default) encodes each feature as RY(x_i) on its own qubit.
+        ZZFeatureMap gave a flat loss landscape on the stress data (VQC stuck at
+        ~50/50 output), so it is only used for other embedding types.
+        """
+        if self.embedding_type == 'angle':
+            x = ParameterVector('x', n_features)
+            qc = QuantumCircuit(n_features)
+            for i in range(n_features):
+                qc.ry(x[i], i)
+            return qc
+        return ZZFeatureMap(feature_dimension=n_features, reps=1)
 
     def _create_ansatz(self) -> QuantumCircuit:
         """Create ansatz circuit."""
@@ -136,7 +144,10 @@ class VQCClassifier:
             self._history['loss'].append(objective_value)
 
         try:
-            from qiskit_algorithms.optimizers import COBYLA
+            # Must be qiskit_machine_learning's own optimizer: VQC only fires the
+            # callback (loss history) for its SciPyOptimizer subclasses.
+            from qiskit_machine_learning.optimizers import COBYLA
+            from qiskit_machine_learning.primitives import QMLSampler
 
             initial_point = np.random.uniform(0, 2 * np.pi, total_params)
 
@@ -145,7 +156,8 @@ class VQCClassifier:
                 ansatz=ansatz,
                 optimizer=COBYLA(maxiter=maxiter),
                 callback=callback,
-                sampler=Sampler() if self.sampler is None else self.sampler
+                # exact probabilities by default: shot noise stalls COBYLA early
+                sampler=QMLSampler() if self.sampler is None else self.sampler
             )
 
             self._vqc.fit(X_train, y_train)
