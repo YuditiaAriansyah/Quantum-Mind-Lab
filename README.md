@@ -123,6 +123,61 @@ Evaluasi Akhir (Accuracy, F1-Score, Confusion Matrix)
 - [AUDIT_REPORT_BRD.md](AUDIT_REPORT_BRD.md) - Audit report
 - [docs/](docs/) - Dokumentasi teknis
 
+## Logging
+
+Quantum Mind uses structured JSON logging for monitoring and debugging.
+
+### Log Format
+
+All logs are stored in `web_app/logs/` as JSON lines:
+
+```json
+{
+  "timestamp": "2026-06-04T10:30:00.123456+00:00",
+  "level": "INFO",
+  "message": "Request completed: 200",
+  "request_id": "uuid-v4-string",
+  "method": "POST",
+  "endpoint": "/api/predict",
+  "user_id": "hashed-user-id",
+  "ip_hash": "hashed-ip-address",
+  "duration_ms": 45.23
+}
+```
+
+### Log Levels
+
+| Level | Usage |
+|-------|-------|
+| INFO | Every request with endpoint + response time |
+| WARNING | Validation errors, model fallback triggered |
+| ERROR | Exceptions, model load failures |
+| CRITICAL | Database connection failure, 3+ consecutive errors |
+
+### Log Files
+
+| File | Description |
+|------|-------------|
+| `quantum_mind.log` | All application logs (rotated) |
+| `error_log.txt` | Consecutive error alerts (3+ errors) |
+| `startup_errors.txt` | Model load failures on startup |
+
+### API Endpoints
+
+- `GET /health` - Basic health check
+- `GET /health/detailed` - Detailed health with 24h stats
+- `GET /api/stats` - Performance metrics
+
+### Performance Metrics
+
+The following metrics are tracked in memory:
+
+- `total_predictions` - Total predictions served
+- `avg_prediction_latency_ms` - Average prediction latency
+- `model_fallback_rate` - % using RF instead of VQC
+- `error_rate` - % of requests that failed
+- `consecutive_errors` - Current consecutive error count
+
 ## Lisensi
 
 MIT License

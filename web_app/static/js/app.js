@@ -8,9 +8,12 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+    initMobileMenu();
     initActivitySelector();
     initTagSelector();
     initStressScoreListener();
+    initBlurValidation();
+    initCharacterCounters();
     initPredictionForm();
     initPSSScoreListener();
     initResilienceScoreListener();
@@ -22,6 +25,8 @@ document.addEventListener('DOMContentLoaded', () => {
     initMorningCard();
     initReminderBanner();
     initStreakMotivation();
+    initSidebarSettings();
+    initExportButtons();
 
     initGlobalErrorHandlers();
 });
@@ -38,6 +43,178 @@ function initGlobalErrorHandlers() {
             }
         });
     }
+}
+
+const VALIDATION_RULES = {
+    sleep_hours: { min: 3, max: 10, field: 'sleep_hours', label: 'Sleep Hours', suffix: 'hours' },
+    heart_rate: { min: 50, max: 120, field: 'heart_rate', label: 'Heart Rate', suffix: 'BPM' },
+    activity_level: { min: 1, max: 5, field: 'activity_level', label: 'Activity Level', suffix: '' },
+    stress_score: { min: 0, max: 40, field: 'stress_score', label: 'Stress Score', suffix: '' },
+    resilience_score: { min: 0, max: 100, field: 'resilience_score', label: 'Resilience Score', suffix: '' }
+};
+
+function showFieldError(fieldId, message) {
+    const input = document.getElementById(fieldId);
+    if (!input) return;
+
+    let errorEl = input.parentElement.querySelector('.field-error');
+    if (!errorEl) {
+        errorEl = document.createElement('div');
+        errorEl.className = 'field-error';
+        input.parentElement.appendChild(errorEl);
+    }
+
+    input.classList.add('error');
+    errorEl.textContent = message;
+    errorEl.style.display = 'block';
+}
+
+function clearFieldError(fieldId) {
+    const input = document.getElementById(fieldId);
+    if (!input) return;
+
+    input.classList.remove('error');
+    const errorEl = input.parentElement.querySelector('.field-error');
+    if (errorEl) {
+        errorEl.style.display = 'none';
+        errorEl.textContent = '';
+    }
+}
+
+function clearAllFieldErrors() {
+    document.querySelectorAll('.field-error').forEach(el => {
+        el.style.display = 'none';
+        el.textContent = '';
+    });
+    document.querySelectorAll('.form-input.error, .activity-selector.error').forEach(el => {
+        el.classList.remove('error');
+    });
+}
+
+function validateField(fieldId) {
+    const rules = VALIDATION_RULES[fieldId];
+    if (!rules) return true;
+
+    let value;
+    if (fieldId === 'activity_level') {
+        value = parseFloat(document.getElementById('activity_level').value);
+    } else {
+        value = parseFloat(document.getElementById(fieldId).value);
+    }
+
+    if (isNaN(value)) {
+        showFieldError(fieldId, `${rules.label} is required and must be a number`);
+        return false;
+    }
+
+    if (value < rules.min || value > rules.max) {
+        const suffix = rules.suffix ? ` ${rules.suffix}` : '';
+        showFieldError(fieldId, `${rules.label} must be between ${rules.min} and ${rules.max}${suffix}`);
+        return false;
+    }
+
+    clearFieldError(fieldId);
+    return true;
+}
+
+function initBlurValidation() {
+    Object.keys(VALIDATION_RULES).forEach(fieldId => {
+        const input = document.getElementById(fieldId);
+        if (!input) return;
+
+        input.addEventListener('blur', () => {
+            const value = parseFloat(input.value);
+            if (input.value.trim() === '' || isNaN(value)) {
+                return;
+            }
+            validateField(fieldId);
+        });
+
+        input.addEventListener('input', () => {
+            if (input.classList.contains('error')) {
+                const value = parseFloat(input.value);
+                if (!isNaN(value)) {
+                    const rules = VALIDATION_RULES[fieldId];
+                    if (value >= rules.min && value <= rules.max) {
+                        clearFieldError(fieldId);
+                    }
+                }
+            }
+        });
+    });
+
+    document.querySelectorAll('.activity-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            clearFieldError('activity_level');
+        });
+    });
+}
+
+const TEXTAREA_CONFIG = {
+    daily_notes: { max: 5000, counterId: 'daily_notes_counter' },
+    emotional_release: { max: 3000, counterId: 'emotional_release_counter' },
+    lesson_learned: { max: 3000, counterId: 'lesson_learned_counter' }
+};
+
+function initCharacterCounters() {
+    Object.keys(TEXTAREA_CONFIG).forEach(textareaId => {
+        const textarea = document.getElementById(textareaId);
+        const config = TEXTAREA_CONFIG[textareaId];
+        if (!textarea) return;
+
+        let counter = document.getElementById(config.counterId);
+        if (!counter) {
+            counter = document.createElement('div');
+            counter.id = config.counterId;
+            counter.className = 'char-counter';
+            textarea.parentElement.appendChild(counter);
+        }
+
+        const updateCounter = () => {
+            const length = textarea.value.length;
+            counter.textContent = `${length} / ${config.max}`;
+            if (length > config.max) {
+                counter.classList.add('over-limit');
+            } else {
+                counter.classList.remove('over-limit');
+            }
+        };
+
+        textarea.addEventListener('input', updateCounter);
+        updateCounter();
+    });
+}
+
+function initMobileMenu() {
+    const sidebar = document.getElementById('sidebar');
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const sidebarCloseBtn = document.getElementById('sidebarCloseBtn');
+
+    if (!sidebar || !hamburgerBtn) return;
+
+    hamburgerBtn.addEventListener('click', () => {
+        sidebar.classList.add('open');
+    });
+
+    if (sidebarCloseBtn) {
+        sidebarCloseBtn.addEventListener('click', () => {
+            sidebar.classList.remove('open');
+        });
+    }
+
+    document.addEventListener('click', (e) => {
+        if (sidebar.classList.contains('open') &&
+            !sidebar.contains(e.target) &&
+            !hamburgerBtn.contains(e.target)) {
+            sidebar.classList.remove('open');
+        }
+    });
+
+    sidebar.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+            sidebar.classList.remove('open');
+        });
+    });
 }
 
 // Activity Level Selector
@@ -109,6 +286,122 @@ function initStressScoreListener() {
     updateSuggestion();
 }
 
+// Prediction Form Validation
+function validatePredictionForm() {
+    const errors = [];
+
+    clearAllFieldErrors();
+
+    let sleepHours = document.getElementById('sleep_hours').value.trim();
+    if (sleepHours === '') {
+        showFieldError('sleep_hours', 'Sleep hours is required');
+        errors.push('Sleep hours is required');
+    } else {
+        sleepHours = parseFloat(sleepHours);
+        if (isNaN(sleepHours)) {
+            showFieldError('sleep_hours', 'Sleep hours must be a number');
+            errors.push('Sleep hours must be a number');
+        } else if (sleepHours < 3 || sleepHours > 10) {
+            showFieldError('sleep_hours', 'Sleep hours must be between 3 and 10 hours');
+            errors.push('Sleep hours must be between 3 and 10');
+        }
+    }
+
+    let heartRate = document.getElementById('heart_rate').value.trim();
+    if (heartRate === '') {
+        showFieldError('heart_rate', 'Heart rate is required');
+        errors.push('Heart rate is required');
+    } else {
+        heartRate = parseFloat(heartRate);
+        if (isNaN(heartRate)) {
+            showFieldError('heart_rate', 'Heart rate must be a number');
+            errors.push('Heart rate must be a number');
+        } else if (heartRate < 50 || heartRate > 120) {
+            showFieldError('heart_rate', 'Heart rate must be between 50 and 120 BPM');
+            errors.push('Heart rate must be between 50 and 120 BPM');
+        }
+    }
+
+    let activityLevel = document.getElementById('activity_level').value.trim();
+    if (activityLevel === '') {
+        showFieldError('activity_level', 'Activity level is required');
+        errors.push('Activity level is required');
+    } else {
+        activityLevel = parseFloat(activityLevel);
+        if (isNaN(activityLevel)) {
+            showFieldError('activity_level', 'Activity level must be a number');
+            errors.push('Activity level must be a number');
+        } else if (activityLevel < 1 || activityLevel > 5) {
+            showFieldError('activity_level', 'Activity level must be between 1 and 5');
+            errors.push('Activity level must be between 1 and 5');
+        }
+    }
+
+    const stressScore = getCalculatedPSSScore();
+    const quizBtn = document.getElementById('pssQuizBtn');
+    if (stressScore === null || isNaN(stressScore)) {
+        if (quizBtn && quizBtn.classList.contains('active')) {
+            showFieldError('stress_score', 'Please complete all 10 PSS-10 questions');
+            errors.push('Please complete the PSS-10 quiz (answer all 10 questions)');
+        } else {
+            showFieldError('stress_score', 'Please enter a stress score (0-40)');
+            errors.push('Please enter a stress score in Quick Mode');
+        }
+    } else if (stressScore < 0 || stressScore > 40) {
+        showFieldError('stress_score', 'Stress score must be between 0 and 40');
+        errors.push('Stress score must be between 0 and 40');
+    }
+
+    const resilienceScore = getCalculatedResilienceScore();
+    const resQuizBtn = document.getElementById('resilienceQuizBtn');
+    if (resilienceScore === null || isNaN(resilienceScore)) {
+        if (resQuizBtn && resQuizBtn.classList.contains('active')) {
+            showFieldError('resilience_score', 'Please complete all 5 resilience questions');
+            errors.push('Please complete the resilience quiz');
+        } else {
+            showFieldError('resilience_score', 'Please enter a resilience score (0-100)');
+            errors.push('Please enter a resilience score in Quick Mode');
+        }
+    } else if (resilienceScore < 0 || resilienceScore > 100) {
+        showFieldError('resilience_score', 'Resilience score must be between 0 and 100');
+        errors.push('Resilience score must be between 0 and 100');
+    }
+
+    return errors;
+}
+
+function showValidationErrors(errors) {
+    const resultsSection = document.getElementById('resultsSection');
+    if (errors.length === 1 && errors[0].includes('required') || errors[0].includes('complete')) {
+        resultsSection.classList.add('hidden');
+        const firstErrorField = document.querySelector('.form-input.error, .activity-selector.error');
+        if (firstErrorField) {
+            firstErrorField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            firstErrorField.focus();
+        }
+        return;
+    }
+    resultsSection.innerHTML = `
+        <div class="card result-card">
+            <div class="card-header">
+                <h2 class="card-title" style="color: var(--danger);">Please Fix These Errors</h2>
+            </div>
+            <div class="card-content">
+                <ul style="color: var(--danger); text-align: left; margin: 0; padding-left: 1.5rem;">
+                    ${errors.map(err => `<li style="margin: 0.5rem 0;">${escapeHtml(err)}</li>`).join('')}
+                </ul>
+                <button class="btn btn-primary" style="margin-top: 1rem;" onclick="scrollToForm()">Go to Form</button>
+            </div>
+        </div>
+    `;
+    resultsSection.classList.remove('hidden');
+    resultsSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function scrollToForm() {
+    document.getElementById('sleep_hours').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
 // Prediction Form Handler
 function initPredictionForm() {
     const form = document.getElementById('predictionForm');
@@ -119,14 +412,25 @@ function initPredictionForm() {
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
+        // Validate form first
+        const validationErrors = validatePredictionForm();
+        if (validationErrors.length > 0) {
+            showValidationErrors(validationErrors);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Validation Error', validationErrors[0], 'warning', 4000);
+            }
+            return;
+        }
+
         btnText.classList.add('hidden');
         btnLoader.classList.remove('hidden');
         submitBtn.disabled = true;
 
-        // Set QML model loading state (global overlay)
-        QMLLoadingState.setLoading(true, 'QML Model is analyzing your data...');
-
         try {
+            QMLLoadingState.setLoading(true, 'Analyzing your stress level...');
+        } catch (loadingError) {
+            console.error('Loading state error:', loadingError);
+        }
             const selectedTags = document.getElementById('selected_tags').value;
             const dailyNotes = document.getElementById('daily_notes').value;
 
@@ -152,29 +456,54 @@ function initPredictionForm() {
                 habit_water: document.getElementById('habit_water').checked
             };
 
-            const response = await fetch('/api/predict', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(formData)
-            });
+            const response = await Promise.race([
+                fetch('/api/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                }),
+                new Promise((_, reject) =>
+                    setTimeout(() => reject(new Error('Request timeout - please try again')), 10000)
+                )
+            ]);
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                let errorMsg = `Server error (${response.status}): ${errorText || 'Please try again'}`;
+                try {
+                    const errorJson = JSON.parse(errorText);
+                    if (errorJson.error) {
+                        errorMsg = errorJson.error;
+                    }
+                } catch (e) {
+                    // If parsing fails, use the raw error text
+                }
+                throw new Error(errorMsg);
+            }
 
             const result = await response.json();
 
             if (result.status === 'success') {
                 showResults(result);
             } else {
-                showError(result.error || 'Prediction failed');
+                const errorMsg = result.error || 'Prediction failed. Please check your inputs.';
+                showError(errorMsg);
             }
         } catch (error) {
-            showError('Network error. Please try again.');
             console.error('Prediction error:', error);
+            const errorMsg = error.message || 'Failed to analyze. Please try again.';
+            showError(errorMsg);
         } finally {
             btnText.classList.remove('hidden');
             btnLoader.classList.add('hidden');
             submitBtn.disabled = false;
-            QMLLoadingState.setLoading(false);
+            try {
+                QMLLoadingState.setLoading(false);
+            } catch (loadingError) {
+                console.error('Loading state error:', loadingError);
+            }
         }
     });
 }
@@ -185,6 +514,10 @@ function showResults(result) {
     const statusIndicator = document.getElementById('statusIndicator');
     const statusText = document.getElementById('statusText');
     const confidenceValue = document.getElementById('confidenceValue');
+    const confidenceBadge = document.getElementById('confidenceBadge');
+    const modelUsedText = document.getElementById('modelUsedText');
+    const featureImportanceSection = document.getElementById('featureImportanceSection');
+    const featureBars = document.getElementById('featureBars');
     const riskBadge = document.getElementById('riskBadge');
     const riskLevel = document.getElementById('riskLevel');
     const inputSummary = document.getElementById('inputSummary');
@@ -195,6 +528,61 @@ function showResults(result) {
 
     // Update confidence
     confidenceValue.textContent = result.confidence + '%';
+
+    // Update confidence level badge
+    if (confidenceBadge) {
+        if (result.confidence >= 80) {
+            confidenceBadge.textContent = 'High confidence';
+            confidenceBadge.style.background = 'rgba(16,185,129,0.15)';
+            confidenceBadge.style.color = 'var(--success)';
+            confidenceBadge.style.border = '1px solid rgba(16,185,129,0.3)';
+        } else if (result.confidence >= 60) {
+            confidenceBadge.textContent = 'Moderate confidence';
+            confidenceBadge.style.background = 'rgba(245,158,11,0.15)';
+            confidenceBadge.style.color = 'var(--warning)';
+            confidenceBadge.style.border = '1px solid rgba(245,158,11,0.3)';
+        } else {
+            confidenceBadge.textContent = 'Low confidence - consider retaking';
+            confidenceBadge.style.background = 'rgba(100,116,139,0.15)';
+            confidenceBadge.style.color = 'var(--text-muted)';
+            confidenceBadge.style.border = '1px solid rgba(100,116,139,0.3)';
+        }
+        confidenceBadge.style.padding = '0.25rem 0.75rem';
+        confidenceBadge.style.borderRadius = '12px';
+        confidenceBadge.style.fontSize = '0.7rem';
+        confidenceBadge.style.fontWeight = '500';
+        confidenceBadge.style.display = 'inline-block';
+    }
+
+    // Update model info
+    if (modelUsedText && result.model_used) {
+        modelUsedText.textContent = result.model_used;
+    }
+
+    // Update feature importance if available
+    if (featureImportanceSection && featureBars && result.feature_importance) {
+        featureImportanceSection.style.display = 'block';
+        const features = result.feature_importance;
+        const maxValue = Math.max(...Object.values(features));
+
+        featureBars.innerHTML = Object.entries(features)
+            .sort((a, b) => b[1] - a[1])
+            .map(([name, value]) => {
+                const percentage = (value / maxValue) * 100;
+                const label = name.replace(/_/g, ' ');
+                return `
+                    <div style="margin-bottom: 0.5rem;">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.7rem; margin-bottom: 0.25rem;">
+                            <span style="color: var(--text-secondary); text-transform: capitalize;">${label}</span>
+                            <span style="color: var(--accent-primary); font-weight: 500;">${(value * 100).toFixed(0)}%</span>
+                        </div>
+                        <div style="height: 6px; background: var(--bg-card); border-radius: 3px; overflow: hidden;">
+                            <div style="height: 100%; width: ${percentage}%; background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary)); border-radius: 3px; transition: width 0.5s ease;"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+    }
 
     // Update risk level with PSS-10 standard categories
     const riskLevelText = result.stress_category || result.risk_level;
@@ -325,6 +713,16 @@ function showResults(result) {
 
     // Scroll to results
     resultsSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    // Show success toast
+    if (typeof window.showToast === 'function') {
+        const riskText = result.prediction === 'Normal' ? 'Low stress levels detected' : 'Elevated stress detected';
+        if (result.is_update) {
+            window.showToast('Entry Updated', `${result.prediction} (${result.confidence}% confidence). Your entry for today has been updated.`, 'success', 5000);
+        } else {
+            window.showToast('Analysis Complete', `${result.prediction} (${result.confidence}% confidence). ${riskText}`, 'success', 4000);
+        }
+    }
 }
 
 function escapeHtml(text) {
@@ -337,23 +735,38 @@ function escapeHtml(text) {
 function showError(message) {
     const resultsSection = document.getElementById('resultsSection');
 
+    const safeMessage = escapeHtml(message);
+
     resultsSection.innerHTML = `
         <div class="card result-card">
             <div class="card-header">
-                <h2 class="card-title">Error</h2>
+                <h2 class="card-title">Analysis Error</h2>
             </div>
             <div class="card-content">
-                <p style="color: var(--danger); text-align: center;">${message}</p>
+                <p style="color: var(--danger); text-align: center;">${safeMessage}</p>
+                <p style="color: var(--text-secondary); text-align: center; margin-top: 1rem; font-size: 0.875rem;">
+                    Please check your inputs and try again. If the problem persists, try refreshing the page.
+                </p>
             </div>
         </div>
     `;
     resultsSection.classList.remove('hidden');
+
+    // Show error toast
+    if (typeof window.showToast === 'function') {
+        window.showToast('Analysis Failed', message.length > 100 ? message.substring(0, 100) + '...' : message, 'error', 5000);
+    }
 }
 
 // Check API Health
 async function checkApiHealth() {
     try {
-        const response = await fetch('/api/health');
+        const response = await Promise.race([
+            fetch('/api/health'),
+            new Promise((_, reject) =>
+                setTimeout(() => reject(new Error('Health check timeout')), 5000)
+            )
+        ]);
         const data = await response.json();
         console.log('API Health:', data);
     } catch (error) {
@@ -614,6 +1027,94 @@ function focusFirstHabit() {
     }
 }
 
+// Sidebar Settings Button Handler
+function initSidebarSettings() {
+    const settingsBtn = document.querySelector('.sidebar-settings-btn');
+    if (settingsBtn) {
+        settingsBtn.addEventListener('click', () => {
+            if (typeof window.showToast === 'function') {
+                window.showToast('Settings', 'Settings panel coming soon! You can export your data from the footer.', 'info', 4000);
+            } else {
+                alert('Settings panel coming soon!');
+            }
+        });
+    }
+}
+
+// Export Buttons with Loading State and Validation
+function initExportButtons() {
+    const jsonBtn = document.querySelector('button[onclick="exportData(\'json\')"]');
+    const csvBtn = document.querySelector('button[onclick="exportData(\'csv\')"]');
+
+    const checkAndDisableExports = async () => {
+        try {
+            const response = await fetch('/api/user-entries');
+            const data = await response.json();
+            const hasEntries = data.entries && data.entries.length > 0;
+
+            if (jsonBtn) {
+                jsonBtn.disabled = !hasEntries;
+                jsonBtn.style.opacity = hasEntries ? '1' : '0.5';
+                jsonBtn.style.cursor = hasEntries ? 'pointer' : 'not-allowed';
+            }
+            if (csvBtn) {
+                csvBtn.disabled = !hasEntries;
+                csvBtn.style.opacity = hasEntries ? '1' : '0.5';
+                csvBtn.style.cursor = hasEntries ? 'pointer' : 'not-allowed';
+            }
+        } catch (error) {
+            console.error('Error checking entries:', error);
+            if (jsonBtn) jsonBtn.disabled = true;
+            if (csvBtn) csvBtn.disabled = true;
+        }
+    };
+
+    checkAndDisableExports();
+}
+
+function exportData(format) {
+    const jsonBtn = document.querySelector('button[onclick="exportData(\'json\')"]');
+    const csvBtn = document.querySelector('button[onclick="exportData(\'csv\')"]');
+
+    if (jsonBtn) jsonBtn.disabled = true;
+    if (csvBtn) csvBtn.disabled = true;
+
+    const endpoint = format === 'csv' ? '/api/export/csv' : '/api/export/json';
+
+    fetch(endpoint)
+        .then(response => {
+            if (!response.ok) {
+                return response.json().then(err => Promise.reject(err));
+            }
+            return response.blob();
+        })
+        .then(blob => {
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `quantum-mind-export-${new Date().toISOString().split('T')[0]}.${format}`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+
+            if (typeof window.showToast === 'function') {
+                window.showToast('Export Successful', `Your data has been downloaded as ${format.toUpperCase()}`, 'success', 3000);
+            }
+        })
+        .catch(error => {
+            console.error('Export error:', error);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Export Failed', error.error || 'No data to export or server error', 'error', 4000);
+            }
+        })
+        .finally(() => {
+            setTimeout(() => {
+                initExportButtons();
+            }, 1000);
+        });
+}
+
 // Calendar Heatmap
 function renderCalendarHeatmap() {
     const heatmapSection = document.getElementById('heatmapSection');
@@ -836,6 +1337,134 @@ function renderCorrelationChart() {
     insight.textContent = insightText;
 }
 
+// Load Correlation Data from API
+async function loadCorrelationInsights() {
+    const correlationSection = document.getElementById('correlationSection');
+    const correlationUnavailable = document.getElementById('correlationUnavailable');
+
+    if (!correlationSection) return;
+
+    try {
+        const response = await fetch('/api/correlations');
+        const data = await response.json();
+
+        if (data.status !== 'success') {
+            correlationSection?.classList.add('hidden');
+            return;
+        }
+
+        if (!data.available) {
+            correlationSection?.classList.add('hidden');
+            if (correlationUnavailable) {
+                correlationUnavailable.classList.remove('hidden');
+            }
+            return;
+        }
+
+        correlationSection?.classList.remove('hidden');
+        if (correlationUnavailable) {
+            correlationUnavailable.classList.add('hidden');
+        }
+
+        const insightsList = document.getElementById('correlationInsightsList');
+        if (insightsList && data.insights && data.insights.length > 0) {
+            insightsList.innerHTML = data.insights.map(insight => {
+                const r = insight.r || 0;
+                let strengthClass = 'weak';
+                let icon = '\u2139';
+                if (Math.abs(r) > 0.5) {
+                    strengthClass = r > 0 ? 'negative' : 'positive';
+                    icon = r > 0 ? '\u2191' : '\u2193';
+                } else if (Math.abs(r) > 0.3) {
+                    strengthClass = r > 0 ? 'negative' : 'positive';
+                    icon = r > 0 ? '\u2197' : '\u2198';
+                }
+                return `
+                    <div class="correlation-insight-card ${strengthClass}">
+                        <span class="correlation-insight-icon">${icon}</span>
+                        <div class="correlation-insight-text">
+                            ${insight.text}
+                            <span class="correlation-r-badge">r=${r.toFixed(2)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        const scatterSection = document.getElementById('correlationScatter');
+        const scatterContainer = document.getElementById('scatterContainer');
+        const scatterTitle = document.getElementById('scatterTitle');
+
+        if (data.top_correlation && data.top_correlation.scatter_data && data.top_correlation.scatter_data.length > 0) {
+            if (scatterSection) scatterSection.classList.remove('hidden');
+            if (scatterTitle) {
+                scatterTitle.textContent = `Your ${data.top_correlation.x_label.toLowerCase()} vs stress pattern`;
+            }
+
+            const scatterData = data.top_correlation.scatter_data;
+            const containerWidth = scatterContainer?.offsetWidth || 300;
+            const containerHeight = 200;
+            const padding = 30;
+
+            const xValues = scatterData.map(d => d.x);
+            const yValues = scatterData.map(d => d.y);
+            const xMin = Math.min(...xValues);
+            const xMax = Math.max(...xValues);
+            const yMin = 0;
+            const yMax = 3;
+
+            const scaleX = (val) => padding + ((val - xMin) / (xMax - xMin || 1)) * (containerWidth - 2 * padding);
+            const scaleY = (val) => containerHeight - padding - ((val - yMin) / (yMax - yMin)) * (containerHeight - 2 * padding);
+
+            let dotsHtml = scatterData.map(point => {
+                const x = scaleX(point.x);
+                const y = scaleY(point.y);
+                return `<div class="scatter-dot" style="left: ${x}px; top: ${y}px;" title="${data.top_correlation.x_label}: ${point.x}, Stress: ${point.y}"></div>`;
+            }).join('');
+
+            if (xValues.length >= 2) {
+                const n = xValues.length;
+                const sumX = xValues.reduce((a, b) => a + b, 0);
+                const sumY = yValues.reduce((a, b) => a + b, 0);
+                const sumXY = xValues.reduce((sum, x, i) => sum + x * yValues[i], 0);
+                const sumX2 = xValues.reduce((sum, x) => sum + x * x, 0);
+
+                const slope = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
+                const intercept = (sumY - slope * sumX) / n;
+
+                const x1 = xMin;
+                const y1 = slope * x1 + intercept;
+                const x2 = xMax;
+                const y2 = slope * x2 + intercept;
+
+                const lineX1 = scaleX(x1);
+                const lineY1 = scaleY(Math.max(0, Math.min(3, y1)));
+                const lineX2 = scaleX(x2);
+                const lineY2 = scaleY(Math.max(0, Math.min(3, y2)));
+
+                const angle = Math.atan2(lineY2 - lineY1, lineX2 - lineX1) * 180 / Math.PI;
+                const length = Math.sqrt(Math.pow(lineX2 - lineX1, 2) + Math.pow(lineY2 - lineY1, 2));
+
+                dotsHtml += `<div class="scatter-trend-line" style="left: ${lineX1}px; top: ${lineY1}px; width: ${length}px; transform: rotate(${angle}deg);"></div>`;
+            }
+
+            if (scatterContainer) {
+                scatterContainer.innerHTML = `
+                    <span class="scatter-axis scatter-axis-y">Stress</span>
+                    <span class="scatter-axis scatter-axis-x">${data.top_correlation.x_label}</span>
+                    ${dotsHtml}
+                `;
+            }
+        } else {
+            if (scatterSection) scatterSection.classList.add('hidden');
+        }
+
+    } catch (error) {
+        console.error('Failed to load correlation insights:', error);
+        correlationSection?.classList.add('hidden');
+    }
+}
+
 // Empty State Handlers
 function updateEmptyStates() {
     const data = getResilienceData();
@@ -982,6 +1611,12 @@ async function loadDataInsights() {
     } catch (e) {
         SkeletonLoader.hide('correlationChart');
         chartBoundaries.correlationSection.captureError(e, { context: 'correlationChart' });
+    }
+
+    try {
+        await loadCorrelationInsights();
+    } catch (e) {
+        console.error('Correlation insights error:', e);
     }
 
     updateEmptyStates();

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "trained_at": "2026-06-04T00:00:00",
+  "accuracy": 0.84,
+  "model_type": "RandomForest",
+  "dataset_size": 1500,
+  "features": [
+    "sleep_hours",
+    "heart_rate",
+    "activity_level",
+    "stress_score"
+  ]
+}

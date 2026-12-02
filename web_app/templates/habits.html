@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Habits - Quantum Mind</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        body {
+            background: var(--bg-primary);
+            min-height: 100vh;
+            margin: 0;
+            font-family: var(--font-main);
+        }
+        .habits-container {
+            padding: 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .habits-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .habits-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+        .habits-subtitle {
+            font-size: 1rem;
+            color: var(--text-secondary);
+        }
+        .weekly-rate-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.2));
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .weekly-rate-value {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .weekly-rate-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+        .habits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+        .habit-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        .habit-card:hover {
+            border-color: var(--accent-primary);
+            transform: translateY(-2px);
+        }
+        .habit-card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .habit-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-primary);
+        }
+        .habit-icon svg {
+            width: 24px;
+            height: 24px;
+        }
+        .habit-info {
+            flex: 1;
+        }
+        .habit-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .habit-streak {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+        .habit-streak.active {
+            color: #f59e0b;
+        }
+        .habit-checkbox-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+        }
+        .habit-checkbox {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 2px solid var(--border-subtle);
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .habit-checkbox:hover {
+            border-color: var(--accent-primary);
+        }
+        .habit-checkbox.checked {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-color: transparent;
+            animation: checkBounce 0.4s ease;
+        }
+        .habit-checkbox.checked svg {
+            color: white;
+            opacity: 1;
+        }
+        .habit-checkbox svg {
+            width: 24px;
+            height: 24px;
+            color: var(--text-muted);
+            opacity: 0.3;
+            transition: opacity 0.3s ease;
+        }
+        @keyframes checkBounce {
+            0% { transform: scale(1); }
+            30% { transform: scale(1.2); }
+            50% { transform: scale(0.9); }
+            70% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .weekly-mini-bar {
+            display: flex;
+            gap: 4px;
+            margin-top: 0.75rem;
+        }
+        .mini-bar-day {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            background: rgba(99, 102, 241, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            color: var(--text-muted);
+        }
+        .mini-bar-day.completed {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+        }
+        .mini-bar-day.today {
+            border: 2px solid var(--accent-primary);
+        }
+        .day-labels {
+            display: flex;
+            gap: 4px;
+            margin-top: 0.5rem;
+        }
+        .day-label {
+            width: 24px;
+            text-align: center;
+            font-size: 0.6rem;
+            color: var(--text-muted);
+        }
+        .day-label.today {
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="habits-container">
+        <div class="habits-header">
+            <h1 class="habits-title">Daily Habits</h1>
+            <p class="habits-subtitle">Build resilience one habit at a time</p>
+        </div>
+
+        <div class="weekly-rate-card">
+            <div class="weekly-rate-value" id="weeklyRateValue">0%</div>
+            <div class="weekly-rate-label">You completed <span id="completedCount">0</span> of 35 possible habit completions this week</div>
+        </div>
+
+        <div class="habits-grid" id="habitsGrid">
+            {% for habit in habits %}
+            <div class="habit-card" data-habit="{{ habit.key }}">
+                <div class="habit-card-header">
+                    <div class="habit-icon">
+                        {{ habit_icons[habit.icon] | safe }}
+                    </div>
+                    <div class="habit-info">
+                        <div class="habit-name">{{ habit.label }}</div>
+                        <div class="habit-streak" id="streak-{{ habit.key }}">
+                            Start your streak today
+                        </div>
+                    </div>
+                </div>
+                <div class="habit-checkbox-container">
+                    <button class="habit-checkbox" id="checkbox-{{ habit.key }}" onclick="toggleHabit('{{ habit.key }}')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </button>
+                </div>
+                <div class="weekly-mini-bar" id="weekly-{{ habit.key }}">
+                    <div class="mini-bar-day" data-day="0"></div>
+                    <div class="mini-bar-day" data-day="1"></div>
+                    <div class="mini-bar-day" data-day="2"></div>
+                    <div class="mini-bar-day" data-day="3"></div>
+                    <div class="mini-bar-day" data-day="4"></div>
+                    <div class="mini-bar-day" data-day="5"></div>
+                    <div class="mini-bar-day" data-day="6"></div>
+                </div>
+                <div class="day-labels">
+                    <div class="day-label" data-day="0">M</div>
+                    <div class="day-label" data-day="1">T</div>
+                    <div class="day-label" data-day="2">W</div>
+                    <div class="day-label" data-day="3">T</div>
+                    <div class="day-label" data-day="4">F</div>
+                    <div class="day-label" data-day="5">S</div>
+                    <div class="day-label" data-day="6">S</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        const today = new Date();
+        const todayDayIndex = (today.getDay() + 6) % 7;
+
+        async function loadHabits() {
+            try {
+                const response = await fetch('/api/habits');
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    updateWeeklyRate(data.weekly_completion_rate);
+                    data.habits.forEach(habit => {
+                        updateHabitCard(habit);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading habits:', error);
+            }
+        }
+
+        function updateWeeklyRate(rate) {
+            document.getElementById('weeklyRateValue').textContent = rate + '%';
+            const completedCount = Math.round(rate * 35 / 100);
+            document.getElementById('completedCount').textContent = completedCount;
+        }
+
+        function updateHabitCard(habit) {
+            const checkbox = document.getElementById('checkbox-' + habit.key);
+            const streakEl = document.getElementById('streak-' + habit.key);
+
+            if (habit.completed) {
+                checkbox.classList.add('checked');
+            } else {
+                checkbox.classList.remove('checked');
+            }
+
+            if (habit.streak > 0) {
+                streakEl.classList.add('active');
+                streakEl.textContent = '\uD83D\uDD25 ' + habit.streak + '-day streak';
+            } else {
+                streakEl.classList.remove('active');
+                streakEl.textContent = 'Start your streak today';
+            }
+
+            const weeklyBar = document.getElementById('weekly-' + habit.key);
+            const miniBars = weeklyBar.querySelectorAll('.mini-bar-day');
+            miniBars.forEach((bar, index) => {
+                bar.classList.remove('completed', 'today');
+                if (habit.weekly[index]) {
+                    bar.classList.add('completed');
+                }
+                if (index === 6) {
+                    bar.classList.add('today');
+                    const dayLabel = bar.parentElement.nextElementSibling.children[index];
+                    if (dayLabel) dayLabel.classList.add('today');
+                }
+            });
+        }
+
+        async function toggleHabit(habitKey) {
+            const todayStr = new Date().toISOString().split('T')[0];
+
+            try {
+                const response = await fetch('/api/habits/toggle', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ habit_key: habitKey, date: todayStr })
+                });
+
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    const checkbox = document.getElementById('checkbox-' + habitKey);
+                    const streakEl = document.getElementById('streak-' + habitKey);
+
+                    checkbox.classList.toggle('checked', data.completed);
+
+                    if (data.streak > 0) {
+                        streakEl.classList.add('active');
+                        streakEl.textContent = '\uD83D\uDD25 ' + data.streak + '-day streak';
+                    } else {
+                        streakEl.classList.remove('active');
+                        streakEl.textContent = 'Start your streak today';
+                    }
+
+                    loadHabits();
+                }
+            } catch (error) {
+                console.error('Error toggling habit:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadHabits);
+    </script>
+
+    <div class="medical-disclaimer-footer" style="text-align: center; padding: 2rem 1rem; margin-top: 2rem; border-top: 1px solid var(--border-subtle);">
+        <p style="font-size: 0.7rem; color: var(--text-muted); line-height: 1.5; max-width: 600px; margin: 0 auto;">Quantum Mind is a personal wellness tool, not a clinical diagnostic device. Results are not medical advice. Please consult a mental health professional for clinical assessment.</p>
+    </div>
+</body>
+</html>

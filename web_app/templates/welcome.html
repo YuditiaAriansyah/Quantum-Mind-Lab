@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome - Quantum Mind</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        :root {
+            --bg-primary: #060B18;
+            --bg-secondary: #0D1526;
+            --bg-card: #111827;
+            --bg-card-hover: #1A2438;
+            --border-subtle: rgba(255,255,255,0.06);
+            --border-glow: rgba(99,102,241,0.4);
+            --accent-primary: #6366F1;
+            --accent-secondary: #8B5CF6;
+            --accent-cyan: #06B6D4;
+            --text-primary: #F1F5F9;
+            --text-secondary: #94A3B8;
+            --text-muted: #475569;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --radius-card: 16px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .welcome-container {
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .welcome-card {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-card);
+            border: 1px solid var(--border-subtle);
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .welcome-header {
+            text-align: center;
+            padding: 3rem 2rem 2rem;
+            background: linear-gradient(180deg, rgba(99, 102, 241, 0.1) 0%, transparent 100%);
+        }
+
+        .welcome-logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1.5rem;
+            color: var(--accent-primary);
+            filter: drop-shadow(0 0 20px var(--border-glow));
+        }
+
+        .welcome-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .welcome-subtitle {
+            font-size: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .welcome-content {
+            padding: 2rem;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .step-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            transition: all 0.3s ease;
+        }
+
+        .step-dot.active {
+            background: var(--accent-primary);
+            box-shadow: 0 0 10px var(--accent-primary);
+        }
+
+        .step-content {
+            display: none;
+        }
+
+        .step-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .step-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .step-description {
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+        }
+
+        .step-list {
+            list-style: none;
+            margin-bottom: 1.5rem;
+        }
+
+        .step-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .step-list li svg {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            color: var(--accent-primary);
+            margin-top: 2px;
+        }
+
+        .timeline {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 2rem 0;
+            position: relative;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 40px;
+            right: 40px;
+            height: 2px;
+            background: var(--border-subtle);
+        }
+
+        .timeline-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            z-index: 1;
+        }
+
+        .timeline-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 2px solid var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .timeline-step.active .timeline-icon {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 15px var(--accent-primary);
+        }
+
+        .timeline-icon svg {
+            width: 20px;
+            height: 20px;
+            color: var(--text-secondary);
+        }
+
+        .timeline-step.active .timeline-icon svg {
+            color: white;
+        }
+
+        .timeline-label {
+            font-size: 0.625rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .timeline-step.active .timeline-label {
+            color: var(--accent-primary);
+        }
+
+        .welcome-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-secondary);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card-hover);
+            color: var(--text-primary);
+        }
+
+        .skip-link {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .skip-link:hover {
+            color: var(--text-secondary);
+        }
+
+        .first-checkin-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .first-checkin-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 480px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 0.375rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.625rem 0.875rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            transition: border-color 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        .skip-for-now {
+            display: block;
+            text-align: center;
+            margin-top: 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            text-decoration: none;
+        }
+
+        .skip-for-now:hover {
+            color: var(--text-secondary);
+        }
+
+        .medical-disclaimer {
+            text-align: center;
+            margin-top: 2rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: var(--radius-sm);
+        }
+
+        .medical-disclaimer p {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="welcome-container">
+        <div class="welcome-card">
+            <div class="welcome-header">
+                <svg class="welcome-logo" viewBox="0 0 60 60" fill="none">
+                    <circle cx="30" cy="30" r="28" stroke="currentColor" stroke-width="2"/>
+                    <circle cx="30" cy="30" r="12" fill="currentColor"/>
+                    <circle cx="30" cy="8" r="4" fill="currentColor"/>
+                    <circle cx="30" cy="52" r="4" fill="currentColor"/>
+                    <circle cx="8" cy="30" r="4" fill="currentColor"/>
+                    <circle cx="52" cy="30" r="4" fill="currentColor"/>
+                </svg>
+                <h1 class="welcome-title">Welcome to Quantum Mind</h1>
+                <p class="welcome-subtitle">Your personal stress intelligence companion</p>
+            </div>
+
+            <div class="welcome-content">
+                <div class="step-indicator">
+                    <div class="step-dot active" id="dot1"></div>
+                    <div class="step-dot" id="dot2"></div>
+                    <div class="step-dot" id="dot3"></div>
+                </div>
+
+                <!-- Step 1 -->
+                <div class="step-content active" id="step1">
+                    <h2 class="step-title">Your personal stress intelligence companion</h2>
+                    <ul class="step-list">
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                            <span>Log daily in ~5 minutes — morning and evening</span>
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                            </svg>
+                            <span>Track patterns with science-backed metrics (PSS-10, resilience)</span>
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                            </svg>
+                            <span>Build habits that reduce stress over time</span>
+                        </li>
+                    </ul>
+                    <div class="welcome-actions">
+                        <a href="/" class="skip-link">Skip for now</a>
+                        <button class="btn btn-primary" onclick="nextStep(1)">Get started</button>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="step-content" id="step2">
+                    <h2 class="step-title">How it works</h2>
+                    <p class="step-description">A simple daily rhythm to build awareness and resilience.</p>
+
+                    <div class="timeline">
+                        <div class="timeline-step active">
+                            <div class="timeline-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="5"/>
+                                    <line x1="12" y1="1" x2="12" y2="3"/>
+                                    <line x1="12" y1="21" x2="12" y2="23"/>
+                                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                                    <line x1="1" y1="12" x2="3" y2="12"/>
+                                    <line x1="21" y1="12" x2="23" y2="12"/>
+                                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                                </svg>
+                            </div>
+                            <span class="timeline-label">Morning</span>
+                        </div>
+                        <div class="timeline-step">
+                            <div class="timeline-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                                </svg>
+                            </div>
+                            <span class="timeline-label">Analysis</span>
+                        </div>
+                        <div class="timeline-step">
+                            <div class="timeline-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                                    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                                </svg>
+                            </div>
+                            <span class="timeline-label">Evening</span>
+                        </div>
+                        <div class="timeline-step">
+                            <div class="timeline-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M3 3v18h18"/>
+                                    <path d="M18 17V9"/>
+                                    <path d="M13 17V5"/>
+                                    <path d="M8 17v-3"/>
+                                </svg>
+                            </div>
+                            <span class="timeline-label">Insights</span>
+                        </div>
+                    </div>
+
+                    <div class="welcome-actions">
+                        <a href="/" class="skip-link">Skip for now</a>
+                        <button class="btn btn-primary" onclick="nextStep(2)">Looks good, continue</button>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="step-content" id="step3">
+                    <h2 class="step-title">Let's do your first check-in right now</h2>
+                    <p class="step-description">Start tracking your wellness journey today.</p>
+
+                    <div class="first-checkin-card">
+                        <div class="first-checkin-title">Morning Check-in</div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Sleep Hours</label>
+                                <input type="number" class="form-input" id="first_sleep" min="3" max="10" step="0.5" value="7">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Heart Rate (BPM)</label>
+                                <input type="number" class="form-input" id="first_heart_rate" min="50" max="120" value="70">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Activity Level (1-5)</label>
+                            <input type="number" class="form-input" id="first_activity" min="1" max="5" value="3">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Stress Score (0-40)</label>
+                            <input type="number" class="form-input" id="first_stress" min="0" max="40" value="15">
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" style="width: 100%;" onclick="completeFirstCheckin()">Complete my first check-in</button>
+
+                    <a href="/" class="skip-for-now" onclick="skipOnboarding()">Skip for now, explore the app</a>
+                </div>
+            </div>
+
+            <div class="medical-disclaimer">
+                <p>Quantum Mind is a personal wellness tool, not a clinical diagnostic device.<br>
+                Results are not medical advice. Please consult a mental health professional for clinical assessment.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+
+        function nextStep(step) {
+            document.getElementById('step' + step).classList.remove('active');
+            document.getElementById('dot' + step).classList.remove('active');
+
+            currentStep = step + 1;
+
+            document.getElementById('step' + currentStep).classList.add('active');
+            document.getElementById('dot' + currentStep).classList.add('active');
+        }
+
+        function skipOnboarding() {
+            fetch('/api/onboarding/complete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            }).then(() => {
+                window.location.href = '/';
+            });
+        }
+
+        function completeFirstCheckin() {
+            const data = {
+                sleep_hours: parseFloat(document.getElementById('first_sleep').value),
+                heart_rate: parseFloat(document.getElementById('first_heart_rate').value),
+                activity_level: parseFloat(document.getElementById('first_activity').value),
+                stress_score: parseFloat(document.getElementById('first_stress').value),
+                resilience_score: 50
+            };
+
+            fetch('/api/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.status === 'success') {
+                    return fetch('/api/onboarding/complete', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' }
+                    });
+                } else {
+                    throw new Error(result.error || 'Failed to save entry');
+                }
+            })
+            .then(() => {
+                window.location.href = '/?onboarding=complete';
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Something went wrong. Please try again.');
+            });
+        }
+    </script>
+</body>
+</html>
