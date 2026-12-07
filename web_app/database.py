@@ -210,6 +210,67 @@ class DatabaseManager:
         cursor.execute('''
             CREATE INDEX IF NOT EXISTS idx_cbt_records_user_id ON cbt_records(user_id)
         ''')
+        # Fitness: body scans, food diary, workouts, per-user goal
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS body_measurements (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                date TEXT NOT NULL,
+                weight_kg REAL NOT NULL,
+                fat_mass_kg REAL,
+                muscle_mass_kg REAL,
+                visceral_fat REAL,
+                water_kg REAL,
+                bone_kg REAL,
+                bmr_kcal REAL,
+                metabolic_age INTEGER,
+                protein_pct REAL,
+                notes TEXT,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY (user_id) REFERENCES users(id)
+            )
+        ''')
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS food_logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                date TEXT NOT NULL,
+                meal TEXT NOT NULL,
+                item TEXT NOT NULL,
+                portion TEXT,
+                calories REAL DEFAULT 0,
+                protein_g REAL DEFAULT 0,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY (user_id) REFERENCES users(id)
+            )
+        ''')
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS workout_logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                date TEXT NOT NULL,
+                exercise TEXT NOT NULL,
+                sets INTEGER,
+                reps INTEGER,
+                weight_kg REAL,
+                duration_min REAL,
+                notes TEXT,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY (user_id) REFERENCES users(id)
+            )
+        ''')
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS fitness_goals (
+                user_id INTEGER PRIMARY KEY,
+                target_weight_kg REAL NOT NULL,
+                calorie_target REAL,
+                protein_target_g REAL,
+                updated_at TEXT NOT NULL,
+                FOREIGN KEY (user_id) REFERENCES users(id)
+            )
+        ''')
+        for table in ('body_measurements', 'food_logs', 'workout_logs'):
+            cursor.execute(f'CREATE INDEX IF NOT EXISTS idx_{table}_user_date ON {table}(user_id, date)')
         conn.commit()
         conn.close()
 
@@ -735,6 +796,70 @@ class DatabaseManager:
         deleted = cursor.rowcount > 0
         conn.close()
         return deleted
+
+    # ---------------- Fitness ----------------
+    FITNESS_TABLES = {
+        'body': ('body_measurements', ['date', 'weight_kg', 'fat_mass_kg', 'muscle_mass_kg', 'visceral_fat',
+                                       'water_kg', 'bone_kg', 'bmr_kcal', 'metabolic_age', 'protein_pct', 'notes']),
+        'food': ('food_logs', ['date', 'meal', 'item', 'portion', 'calories', 'protein_g']),
+        'workout': ('workout_logs', ['date', 'exercise', 'sets', 'reps', 'weight_kg', 'duration_min', 'notes']),
+    }
+
+    def add_fitness_record(self, kind: str, user_id: int, data: Dict[str, Any]) -> int:
+        table, cols = self.FITNESS_TABLES[kind]
+        conn = self._get_connection()
+        cursor = conn.cursor()
+        values = [data.get(c) for c in cols]
+        cursor.execute(
+            f'INSERT INTO {table} (user_id, {", ".join(cols)}, created_at) VALUES (?, {", ".join("?" * len(cols))}, ?)',
+            [user_id, *values, datetime.now().isoformat()])
+        conn.commit()
+        new_id = cursor.lastrowid
+        conn.close()
+        return new_id
+
+    def get_fitness_records(self, kind: str, user_id: int, since: Optional[str] = None) -> List[Dict[str, Any]]:
+        table, _ = self.FITNESS_TABLES[kind]
+        conn = self._get_connection()
+        conn.row_factory = sqlite3.Row
+        sql = f'SELECT * FROM {table} WHERE user_id = ?'
+        params: List[Any] = [user_id]
+        if since:
+            sql += ' AND date >= ?'
+            params.append(since)
+        rows = conn.execute(sql + ' ORDER BY date, id', params).fetchall()
+        conn.close()
+        return [dict(r) for r in rows]
+
+    def delete_fitness_record(self, kind: str, user_id: int, record_id: int) -> bool:
+        table, _ = self.FITNESS_TABLES[kind]
+        conn = self._get_connection()
+        cursor = conn.cursor()
+        cursor.execute(f'DELETE FROM {table} WHERE id = ? AND user_id = ?', (record_id, user_id))
+        conn.commit()
+        deleted = cursor.rowcount > 0
+        conn.close()
+        return deleted
+
+    def get_fitness_goal(self, user_id: int) -> Optional[Dict[str, Any]]:
+        conn = self._get_connection()
+        conn.row_factory = sqlite3.Row
+        row = conn.execute('SELECT * FROM fitness_goals WHERE user_id = ?', (user_id,)).fetchone()
+        conn.close()
+        return dict(row) if row else None
+
+    def save_fitness_goal(self, user_id: int, target_weight_kg: float,
+                          calorie_target: Optional[float], protein_target_g: Optional[float]) -> None:
+        conn = self._get_connection()
+        conn.execute('''
+            INSERT INTO fitness_goals (user_id, target_weight_kg, calorie_target, protein_target_g, updated_at)
+            VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(user_id) DO UPDATE SET target_weight_kg = excluded.target_weight_kg,
+                calorie_target = excluded.calorie_target, protein_target_g = excluded.protein_target_g,
+                updated_at = excluded.updated_at
+        ''', (user_id, target_weight_kg, calorie_target, protein_target_g, datetime.now().isoformat()))
+        conn.commit()
+        conn.close()
 
 
 db_manager = DatabaseManager()

@@ -6,6 +6,29 @@ HABITS = [
     {"key": "water", "label": "Drink 8 glasses of water", "icon": "droplet"},
 ]
 
+# Approximate values per common portion (kcal, protein g) — quick-add on the
+# fitness page; the user can edit the numbers before saving.
+FOOD_PRESETS = [
+    {"item": "Nasi putih", "portion": "1 centong (100 g)", "calories": 130, "protein_g": 2.7},
+    {"item": "Nasi putih", "portion": "1 piring (200 g)", "calories": 260, "protein_g": 5.4},
+    {"item": "Dada ayam panggang", "portion": "100 g", "calories": 165, "protein_g": 31},
+    {"item": "Telur rebus", "portion": "1 butir", "calories": 78, "protein_g": 6.3},
+    {"item": "Tempe kukus", "portion": "50 g", "calories": 96, "protein_g": 10},
+    {"item": "Tahu", "portion": "1 potong (50 g)", "calories": 38, "protein_g": 4},
+    {"item": "Ikan nila bakar", "portion": "100 g", "calories": 128, "protein_g": 26},
+    {"item": "Oatmeal", "portion": "40 g kering", "calories": 150, "protein_g": 5},
+    {"item": "Roti tawar", "portion": "1 lembar", "calories": 70, "protein_g": 2.5},
+    {"item": "Brokoli rebus", "portion": "100 g", "calories": 35, "protein_g": 2.4},
+    {"item": "Pisang", "portion": "1 buah sedang", "calories": 105, "protein_g": 1.3},
+    {"item": "Apel", "portion": "1 buah sedang", "calories": 95, "protein_g": 0.5},
+    {"item": "Susu full cream", "portion": "250 ml", "calories": 150, "protein_g": 8},
+    {"item": "Whey protein", "portion": "1 scoop (30 g)", "calories": 120, "protein_g": 24},
+    {"item": "Mie instan goreng", "portion": "1 bungkus", "calories": 380, "protein_g": 8},
+    {"item": "Kopi hitam tanpa gula", "portion": "1 cangkir", "calories": 2, "protein_g": 0.3},
+    {"item": "Teh manis", "portion": "1 gelas", "calories": 70, "protein_g": 0},
+    {"item": "Air putih", "portion": "1 gelas", "calories": 0, "protein_g": 0},
+]
+
 HABIT_ICONS = {
     "lungs": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4v10M6 4a4 4 0 0 0 4 4h4a4 4 0 0 0 4-4M6 14v6M18 8a4 4 0 0 0-4 4v6"/></svg>',
     "heart": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',

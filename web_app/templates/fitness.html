@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Body & Fuel - Quantum Mind</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/fitness.css">
+</head>
+<body class="page-fitness">
+    <div class="app">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <div class="sidebar-logo-icon">
+                        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="20" cy="20" r="18" stroke="currentColor" stroke-width="2"/>
+                            <circle cx="20" cy="20" r="8" fill="currentColor"/>
+                            <circle cx="20" cy="8" r="3" fill="currentColor"/>
+                            <circle cx="20" cy="32" r="3" fill="currentColor"/>
+                            <circle cx="8" cy="20" r="3" fill="currentColor"/>
+                            <circle cx="32" cy="20" r="3" fill="currentColor"/>
+                        </svg>
+                    </div>
+                    <span class="sidebar-logo-text">Quantum Mind</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="sidebar-nav-section">
+                    <div class="sidebar-nav-label">Main</div>
+                    <a href="/" class="sidebar-nav-item" data-page="predict">
+                        <svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                        Predict
+                    </a>
+                    <a href="/weekly-report" class="sidebar-nav-item" data-page="weekly">
+                        <svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                        Weekly Report
+                    </a>
+                    <a href="/fitness" class="sidebar-nav-item active" data-page="fitness">
+                        <svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5h11M6.5 17.5h11M4 9v6M20 9v6M2 11v2M22 11v2M6.5 6.5v11M17.5 6.5v11"/></svg>
+                        Body & Fuel
+                    </a>
+                    <a href="/cbt" class="sidebar-nav-item" data-page="cbt">
+                        <svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"/><path d="M12 6v6l4 2"/></svg>
+                        CBT Tool
+                    </a>
+                    <a href="/affirmations" class="sidebar-nav-item" data-page="affirmations">
+                        <svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        Affirmations
+                    </a>
+                </div>
+                <div class="sidebar-nav-section">
+                    <div class="sidebar-nav-label">Account</div>
+                    <a href="/habits" class="sidebar-nav-item" data-page="habits">
+                        <svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        Habits
+                    </a>
+                    <a href="/profile" class="sidebar-nav-item" data-page="profile">
+                        <svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        Profile
+                    </a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="sidebar-user">
+                    <div class="sidebar-avatar">{{ current_user.username[0]|upper }}</div>
+                    <div class="sidebar-user-info">
+                        <div class="sidebar-user-name">{{ current_user.username }}</div>
+                        <div class="sidebar-user-status">Member</div>
+                    </div>
+                    <a href="/logout" class="sidebar-settings-btn" aria-label="Logout">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <div class="main-wrapper">
+            <main class="main">
+                <div class="fit">
+                    <header class="fit-top">
+                        <div>
+                            <h1 class="fit-title">Body & Fuel</h1>
+                            <p class="fit-sub">Lacak berat, komposisi tubuh, makanan, dan latihan menuju target Anda.</p>
+                        </div>
+                        <div class="day-nav">
+                            <button class="icon-fbtn" id="prevDay" aria-label="Hari sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+                            <input type="date" id="day" aria-label="Tanggal yang ditampilkan">
+                            <button class="icon-fbtn" id="nextDay" aria-label="Hari berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button>
+                            <button class="fbtn ghost" id="todayBtn">Hari ini</button>
+                        </div>
+                    </header>
+
+                    <!-- Goal + fuel -->
+                    <section class="grid g-hero">
+                        <div class="fcard goal">
+                            <h2>Target berat <button class="fbtn ghost fbtn-sm" id="editGoal">Ubah target</button></h2>
+                            <div id="goalBody"></div>
+                        </div>
+                        <div class="fcard">
+                            <h2><span>Asupan <span id="fuelDayLabel"></span></span> <small id="fuelHint"></small></h2>
+                            <div id="fuelBody"></div>
+                        </div>
+                    </section>
+
+                    <!-- KPIs -->
+                    <section class="grid g-kpi" id="kpis"></section>
+
+                    <!-- Charts -->
+                    <section class="grid g-2">
+                        <div class="fcard"><h2>Tren berat badan <small id="weightChartNote"></small></h2><div id="weightChart"></div></div>
+                        <div class="fcard"><h2>Kalori 14 hari terakhir <small>garis = target</small></h2><div id="kcalChart"></div></div>
+                    </section>
+
+                    <!-- Food + workout -->
+                    <section class="grid g-2">
+                        <div class="fcard">
+                            <h2>Makan & minum <small id="foodDayLabel"></small></h2>
+                            <form class="inline" id="foodForm" autocomplete="off">
+                                <label class="f span3">Makanan / minuman
+                                    <input name="item" list="presetList" required maxlength="200" placeholder="mis. Dada ayam panggang">
+                                    <datalist id="presetList"></datalist>
+                                </label>
+                                <label class="f span3">Waktu makan
+                                    <select name="meal">
+                                        <option>Sarapan</option><option>Makan siang</option><option>Makan malam</option><option>Camilan</option><option>Minuman</option>
+                                    </select>
+                                </label>
+                                <label class="f span2">Porsi <input name="portion" maxlength="200" placeholder="mis. 100 g"></label>
+                                <label class="f">Kalori <input name="calories" type="number" min="0" step="1" inputmode="numeric" placeholder="kkal"></label>
+                                <label class="f">Protein <input name="protein_g" type="number" min="0" step="0.1" inputmode="decimal" placeholder="g"></label>
+                                <div class="span2"><button class="fbtn fbtn-block" type="submit">Tambah</button></div>
+                                <div class="span6 hint">Pilih dari saran untuk mengisi kalori & protein otomatis (nilai perkiraan, bisa diubah).</div>
+                            </form>
+                            <div class="err" id="foodErr" role="alert"></div>
+                            <div id="foodList"></div>
+                        </div>
+                        <div class="fcard">
+                            <h2>Latihan gym <small id="workoutDayLabel"></small></h2>
+                            <form class="inline" id="workoutForm" autocomplete="off">
+                                <label class="f span3">Gerakan / aktivitas <input name="exercise" list="exerciseList" required maxlength="200" placeholder="mis. Bench press"><datalist id="exerciseList"></datalist></label>
+                                <label class="f">Set <input name="sets" type="number" min="0" step="1" inputmode="numeric"></label>
+                                <label class="f">Reps <input name="reps" type="number" min="0" step="1" inputmode="numeric"></label>
+                                <label class="f">Beban (kg) <input name="weight_kg" type="number" min="0" step="0.5" inputmode="decimal"></label>
+                                <label class="f span2">Durasi (menit) <input name="duration_min" type="number" min="0" step="1" inputmode="numeric" placeholder="untuk kardio"></label>
+                                <label class="f span2">Catatan <input name="notes" maxlength="200" placeholder="opsional"></label>
+                                <div class="span2"><button class="fbtn fbtn-block" type="submit">Tambah</button></div>
+                            </form>
+                            <div class="err" id="workoutErr" role="alert"></div>
+                            <div id="workoutList"></div>
+                            <div class="pills" id="workoutStats"></div>
+                        </div>
+                    </section>
+
+                    <!-- Body scans -->
+                    <section class="fcard">
+                        <h2>Riwayat scan tubuh <small>salin angka dari aplikasi timbangan Anda</small></h2>
+                        <details class="add" id="scanDetails">
+                            <summary><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Tambah hasil scan</summary>
+                            <form class="inline" id="bodyForm" autocomplete="off">
+                                <label class="f span2">Tanggal <input name="date" type="date" required></label>
+                                <label class="f span2">Berat (kg) * <input name="weight_kg" type="number" step="0.1" min="20" max="300" required inputmode="decimal"></label>
+                                <label class="f span2">Massa lemak (kg) <input name="fat_mass_kg" type="number" step="0.1" min="0" inputmode="decimal"></label>
+                                <label class="f span2">Massa otot (kg) <input name="muscle_mass_kg" type="number" step="0.1" min="0" inputmode="decimal"></label>
+                                <label class="f">Visceral fat <input name="visceral_fat" type="number" step="0.5" min="0" inputmode="decimal"></label>
+                                <label class="f">Air (kg) <input name="water_kg" type="number" step="0.1" min="0" inputmode="decimal"></label>
+                                <label class="f">Tulang (kg) <input name="bone_kg" type="number" step="0.1" min="0" inputmode="decimal"></label>
+                                <label class="f">BMR (kkal) <input name="bmr_kcal" type="number" step="1" min="500" inputmode="numeric"></label>
+                                <label class="f">Usia metabolik <input name="metabolic_age" type="number" step="1" min="5" inputmode="numeric"></label>
+                                <label class="f">Protein (%) <input name="protein_pct" type="number" step="0.1" min="0" max="100" inputmode="decimal"></label>
+                                <label class="f span3">Catatan <input name="notes" maxlength="200" placeholder="opsional"></label>
+                                <div class="span3"><button class="fbtn fbtn-block" type="submit">Simpan scan</button></div>
+                                <div class="span6 hint">Hanya berat yang wajib. Aplikasi timbangan biasanya tidak menampilkan berat total di layar komposisi: berat = massa lemak + massa bebas lemak (Fat Free).</div>
+                            </form>
+                            <div class="err" id="bodyErr" role="alert"></div>
+                        </details>
+                        <div class="scroll-x" id="scanTable"></div>
+                    </section>
+
+                    <p class="hint disclaimer">
+                        Target kalori & protein di halaman ini adalah perkiraan umum (BMR × 1,375 − 500 kkal; protein 1,6 g per kg target), bukan saran medis.
+                        Turun ~0,5 kg per minggu umumnya dianggap laju yang aman — konsultasikan dengan dokter atau ahli gizi untuk rencana pribadi.
+                    </p>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <dialog id="goalDialog">
+        <form method="dialog" id="goalForm">
+            <h3>Target Anda</h3>
+            <div class="grid">
+                <label class="f">Target berat (kg) <input name="target_weight_kg" type="number" step="0.1" min="30" max="250" required inputmode="decimal"></label>
+                <label class="f">Target kalori harian (kkal) <input name="calorie_target" type="number" step="10" min="800" inputmode="numeric" placeholder="kosongkan = otomatis dari BMR"></label>
+                <label class="f">Target protein harian (g) <input name="protein_target_g" type="number" step="1" min="0" inputmode="numeric" placeholder="kosongkan = 1,6 g × target berat"></label>
+            </div>
+            <div class="err" id="goalErr" role="alert"></div>
+            <div class="dialog-actions">
+                <button class="fbtn ghost" type="button" id="goalCancel">Batal</button>
+                <button class="fbtn" type="submit">Simpan</button>
+            </div>
+        </form>
+    </dialog>
+    <div class="ftoast" id="toast" role="status" aria-live="polite"></div>
+
+    <script id="presetData" type="application/json">{{ food_presets | tojson }}</script>
+    <script src="/static/js/fitness.js"></script>
+</body>
+</html>

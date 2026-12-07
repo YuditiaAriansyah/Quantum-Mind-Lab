@@ -32,7 +32,7 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 
 from database import db_manager, User
-from constants import HABITS, HABIT_ICONS
+from constants import HABITS, HABIT_ICONS, FOOD_PRESETS
 from models.model_registry import get_model_registry, ModelRegistry
 import logging_config as logging_config
 from logging_config import (
@@ -1884,6 +1884,122 @@ def delete_affirmation(record_id):
         return jsonify({'status': 'success'})
     else:
         return jsonify({'status': 'error', 'error': 'Record not found or cannot be deleted'}), 404
+
+
+# ---------------- Fitness: body scans, food diary, workouts ----------------
+
+# field -> (type, required, min, max); text fields are capped at 200 chars
+FITNESS_FIELDS = {
+    'body': {
+        'date': (str, True, None, None), 'weight_kg': (float, True, 20, 300),
+        'fat_mass_kg': (float, False, 0, 200), 'muscle_mass_kg': (float, False, 0, 200),
+        'visceral_fat': (float, False, 0, 60), 'water_kg': (float, False, 0, 200),
+        'bone_kg': (float, False, 0, 20), 'bmr_kcal': (float, False, 500, 5000),
+        'metabolic_age': (int, False, 5, 120), 'protein_pct': (float, False, 0, 100),
+        'notes': (str, False, None, None),
+    },
+    'food': {
+        'date': (str, True, None, None), 'meal': (str, True, None, None), 'item': (str, True, None, None),
+        'portion': (str, False, None, None), 'calories': (float, False, 0, 5000),
+        'protein_g': (float, False, 0, 500),
+    },
+    'workout': {
+        'date': (str, True, None, None), 'exercise': (str, True, None, None),
+        'sets': (int, False, 0, 100), 'reps': (int, False, 0, 1000), 'weight_kg': (float, False, 0, 1000),
+        'duration_min': (float, False, 0, 1440), 'notes': (str, False, None, None),
+    },
+}
+
+
+def parse_fitness_payload(kind, data):
+    """Validate a fitness record. Returns (clean_dict, error_message)."""
+    clean = {}
+    for field, (typ, required, lo, hi) in FITNESS_FIELDS[kind].items():
+        raw = data.get(field)
+        if raw is None or (isinstance(raw, str) and raw.strip() == ''):
+            if required:
+                return None, f'{field} wajib diisi'
+            clean[field] = None
+            continue
+        if typ is str:
+            value = str(raw).strip()[:200]
+            if field == 'date':
+                try:
+                    date.fromisoformat(value)
+                except ValueError:
+                    return None, 'Format tanggal harus YYYY-MM-DD'
+        else:
+            try:
+                value = typ(float(raw)) if typ is int else typ(raw)
+            except (TypeError, ValueError):
+                return None, f'{field} harus berupa angka'
+            if not (lo <= value <= hi):
+                return None, f'{field} harus antara {lo} dan {hi}'
+        clean[field] = value
+    return clean, None
+
+
+@app.route('/fitness')
+@login_required
+def fitness_page():
+    """Body composition, food diary and workout tracker."""
+    return render_template('fitness.html', food_presets=FOOD_PRESETS)
+
+
+@app.route('/api/fitness', methods=['GET'])
+@login_required
+@limiter.limit("120 per minute")
+def fitness_data():
+    """All fitness data for the dashboard (body scans: all; food/workouts: last 90 days)."""
+    since = (date.today() - timedelta(days=90)).isoformat()
+    return jsonify({
+        'status': 'success',
+        'goal': db_manager.get_fitness_goal(current_user.id),
+        'body': db_manager.get_fitness_records('body', current_user.id),
+        'food': db_manager.get_fitness_records('food', current_user.id, since=since),
+        'workout': db_manager.get_fitness_records('workout', current_user.id, since=since),
+    })
+
+
+@app.route('/api/fitness/<kind>', methods=['POST'])
+@login_required
+@limiter.limit("120 per minute")
+def add_fitness(kind):
+    if kind not in FITNESS_FIELDS:
+        return jsonify({'status': 'error', 'error': 'Unknown record type'}), 404
+    clean, err = parse_fitness_payload(kind, request.get_json(silent=True) or {})
+    if err:
+        return jsonify({'status': 'error', 'error': err}), 400
+    record_id = db_manager.add_fitness_record(kind, current_user.id, clean)
+    return jsonify({'status': 'success', 'id': record_id})
+
+
+@app.route('/api/fitness/<kind>/<int:record_id>', methods=['DELETE'])
+@login_required
+@limiter.limit("120 per minute")
+def delete_fitness(kind, record_id):
+    if kind not in FITNESS_FIELDS:
+        return jsonify({'status': 'error', 'error': 'Unknown record type'}), 404
+    if db_manager.delete_fitness_record(kind, current_user.id, record_id):
+        return jsonify({'status': 'success'})
+    return jsonify({'status': 'error', 'error': 'Record not found'}), 404
+
+
+@app.route('/api/fitness/goal', methods=['POST'])
+@login_required
+@limiter.limit("30 per minute")
+def save_fitness_goal():
+    data = request.get_json(silent=True) or {}
+    try:
+        target = float(data.get('target_weight_kg'))
+        calories = float(data['calorie_target']) if data.get('calorie_target') not in (None, '') else None
+        protein = float(data['protein_target_g']) if data.get('protein_target_g') not in (None, '') else None
+    except (TypeError, ValueError):
+        return jsonify({'status': 'error', 'error': 'Target harus berupa angka'}), 400
+    if not 30 <= target <= 250:
+        return jsonify({'status': 'error', 'error': 'Target berat harus antara 30 dan 250 kg'}), 400
+    db_manager.save_fitness_goal(current_user.id, target, calories, protein)
+    return jsonify({'status': 'success'})
 
 
 if __name__ == '__main__':
