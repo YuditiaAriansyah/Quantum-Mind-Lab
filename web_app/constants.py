@@ -11,6 +11,9 @@ HABITS = [
 FOOD_PRESETS = [
     {"item": "Nasi putih", "portion": "1 centong (100 g)", "calories": 130, "protein_g": 2.7},
     {"item": "Nasi putih", "portion": "1 piring (200 g)", "calories": 260, "protein_g": 5.4},
+    {"item": "Nasi uduk", "portion": "1 porsi (~150 g)", "calories": 350, "protein_g": 5},
+    {"item": "Bakwan goreng", "portion": "1 buah", "calories": 140, "protein_g": 2},
+    {"item": "Ayam goreng", "portion": "1 potong paha (~100 g)", "calories": 250, "protein_g": 25},
     {"item": "Dada ayam panggang", "portion": "100 g", "calories": 165, "protein_g": 31},
     {"item": "Telur rebus", "portion": "1 butir", "calories": 78, "protein_g": 6.3},
     {"item": "Tempe kukus", "portion": "50 g", "calories": 96, "protein_g": 10},
