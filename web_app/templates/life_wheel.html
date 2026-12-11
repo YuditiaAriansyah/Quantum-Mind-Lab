@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life Wheel - Quantum Mind</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/fitness.css">
+    <link rel="stylesheet" href="/static/css/life_wheel.css">
+</head>
+<body class="page-fitness page-life">
+    <div class="app">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <div class="sidebar-logo-icon">
+                        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="20" cy="20" r="18" stroke="currentColor" stroke-width="2"/>
+                            <circle cx="20" cy="20" r="8" fill="currentColor"/>
+                            <circle cx="20" cy="8" r="3" fill="currentColor"/>
+                            <circle cx="20" cy="32" r="3" fill="currentColor"/>
+                            <circle cx="8" cy="20" r="3" fill="currentColor"/>
+                            <circle cx="32" cy="20" r="3" fill="currentColor"/>
+                        </svg>
+                    </div>
+                    <span class="sidebar-logo-text">Quantum Mind</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="sidebar-nav-section">
+                    <div class="sidebar-nav-label">Main</div>
+                    <a href="/" class="sidebar-nav-item" data-page="predict">
+                        <svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                        Predict
+                    </a>
+                    <a href="/weekly-report" class="sidebar-nav-item" data-page="weekly">
+                        <svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                        Weekly Report
+                    </a>
+                    <a href="/fitness" class="sidebar-nav-item" data-page="fitness">
+                        <svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5h11M6.5 17.5h11M4 9v6M20 9v6M2 11v2M22 11v2M6.5 6.5v11M17.5 6.5v11"/></svg>
+                        Body & Fuel
+                    </a>
+                    <a href="/life-wheel" class="sidebar-nav-item active" data-page="life-wheel">
+                        <svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1"/></svg>
+                        Life Wheel
+                    </a>
+                    <a href="/cbt" class="sidebar-nav-item" data-page="cbt">
+                        <svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"/><path d="M12 6v6l4 2"/></svg>
+                        CBT Tool
+                    </a>
+                    <a href="/affirmations" class="sidebar-nav-item" data-page="affirmations">
+                        <svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        Affirmations
+                    </a>
+                </div>
+                <div class="sidebar-nav-section">
+                    <div class="sidebar-nav-label">Account</div>
+                    <a href="/habits" class="sidebar-nav-item" data-page="habits">
+                        <svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        Habits
+                    </a>
+                    <a href="/profile" class="sidebar-nav-item" data-page="profile">
+                        <svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        Profile
+                    </a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="sidebar-user">
+                    <div class="sidebar-avatar">{{ current_user.username[0]|upper }}</div>
+                    <div class="sidebar-user-info">
+                        <div class="sidebar-user-name">{{ current_user.username }}</div>
+                        <div class="sidebar-user-status">Member</div>
+                    </div>
+                    <a href="/logout" class="sidebar-settings-btn" aria-label="Logout">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <div class="main-wrapper">
+            <main class="main">
+                <div class="fit">
+                    <header class="fit-top">
+                        <div>
+                            <h1 class="fit-title">Life Wheel</h1>
+                            <p class="fit-sub">Beri skor 1&ndash;10 untuk 7 elemen hidup Anda setiap hari. Elemen terendah menarik yang lain ke bawah.</p>
+                        </div>
+                        <div class="day-nav">
+                            <button class="icon-fbtn" id="prevDay" aria-label="Hari sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+                            <input type="date" id="day" aria-label="Tanggal yang ditampilkan">
+                            <button class="icon-fbtn" id="nextDay" aria-label="Hari berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button>
+                            <button class="fbtn ghost" id="todayBtn">Hari ini</button>
+                        </div>
+                    </header>
+
+                    <section class="grid g-2">
+                        <div class="fcard">
+                            <h2>Roda hidup <small id="wheelDate"></small></h2>
+                            <svg id="wheel" class="lw-wheel" viewBox="0 0 400 400" role="img" aria-label="Roda 7 elemen hidup, setiap irisan terisi sesuai skor"></svg>
+                            <div class="lw-avg" id="wheelAvg"></div>
+                        </div>
+                        <div class="fcard">
+                            <h2>Skor hari ini <small id="formState"></small></h2>
+                            <form id="scoreForm" class="lw-form" novalidate>
+                                <div id="scoreRows"></div>
+                                <div class="err" id="scoreErr" role="alert"></div>
+                                <button class="fbtn fbtn-block" type="submit">Simpan skor</button>
+                            </form>
+                        </div>
+                    </section>
+
+                    <section class="fcard lw-section">
+                        <h2>Skor terendah menular <small>hari yang dipilih</small></h2>
+                        <svg id="bars" class="lw-bars" viewBox="0 0 480 240" role="img" aria-label="Tujuh batang skor, yang terendah disorot"></svg>
+                        <p class="lw-focus" id="focusText"></p>
+                    </section>
+
+                    <section class="fcard lw-section">
+                        <h2>Rata-rata 7 hari <small>vs 7 hari sebelumnya</small></h2>
+                        <div id="avgList"></div>
+                    </section>
+
+                    <section class="fcard">
+                        <h2>Tren 30 hari</h2>
+                        <div class="lw-trends" id="trends"></div>
+                    </section>
+
+                    <p class="hint disclaimer">Skor adalah penilaian Anda sendiri. Yang penting jujur dan konsisten, bukan sempurna.</p>
+                </div>
+            </main>
+        </div>
+    </div>
+    <div class="ftoast" id="toast" role="status" aria-live="polite"></div>
+
+    <script id="areaData" type="application/json">{{ life_areas | tojson }}</script>
+    <script src="/static/js/life_wheel.js"></script>
+</body>
+</html>

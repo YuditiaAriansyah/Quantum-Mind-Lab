@@ -32,7 +32,7 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 
 from database import db_manager, User
-from constants import HABITS, HABIT_ICONS, FOOD_PRESETS
+from constants import HABITS, HABIT_ICONS, FOOD_PRESETS, LIFE_AREAS
 from models.model_registry import get_model_registry, ModelRegistry
 import logging_config as logging_config
 from logging_config import (
@@ -2011,6 +2011,56 @@ def save_fitness_goal():
     if not 30 <= target <= 250:
         return jsonify({'status': 'error', 'error': 'Target berat harus antara 30 dan 250 kg'}), 400
     db_manager.save_fitness_goal(current_user.id, target, calories, protein)
+    return jsonify({'status': 'success'})
+
+
+# ---------------- Life Wheel: daily 1-10 score for 7 life areas ----------------
+
+LIFE_AREA_KEYS = {a['key'] for a in LIFE_AREAS}
+
+
+@app.route('/life-wheel')
+@login_required
+def life_wheel_page():
+    """Daily scoring of the 7 life areas, shown as a wheel, bars and trend."""
+    return render_template('life_wheel.html', life_areas=LIFE_AREAS)
+
+
+@app.route('/api/life-wheel', methods=['GET'])
+@login_required
+@limiter.limit("120 per minute")
+def life_wheel_data():
+    """Scores for the last 90 days."""
+    since = (date.today() - timedelta(days=90)).isoformat()
+    return jsonify({'status': 'success', 'scores': db_manager.get_life_scores(current_user.id, since=since)})
+
+
+@app.route('/api/life-wheel', methods=['POST'])
+@login_required
+@limiter.limit("60 per minute")
+def save_life_wheel():
+    """Save one day's scores: {"date": "YYYY-MM-DD", "scores": {area: {"score": 1-10, "note": "..."}}}."""
+    data = request.get_json(silent=True) or {}
+    try:
+        day = date.fromisoformat(str(data.get('date', ''))).isoformat()
+    except ValueError:
+        return jsonify({'status': 'error', 'error': 'Tanggal tidak valid'}), 400
+    if day > date.today().isoformat():
+        return jsonify({'status': 'error', 'error': 'Tanggal tidak boleh di masa depan'}), 400
+    raw = data.get('scores')
+    if not isinstance(raw, dict) or not raw:
+        return jsonify({'status': 'error', 'error': 'Isi minimal satu skor'}), 400
+    items = []
+    for area, val in raw.items():
+        if area not in LIFE_AREA_KEYS or not isinstance(val, dict):
+            return jsonify({'status': 'error', 'error': f'Elemen tidak dikenal: {area}'}), 400
+        score = val.get('score')
+        if isinstance(score, bool) or not isinstance(score, int) or not 1 <= score <= 10:
+            return jsonify({'status': 'error', 'error': 'Skor harus angka bulat 1 sampai 10'}), 400
+        note = val.get('note')
+        note = str(note).strip()[:200] if note not in (None, '') else None
+        items.append({'area': area, 'score': score, 'note': note or None})
+    db_manager.save_life_scores(current_user.id, day, items)
     return jsonify({'status': 'success'})
 
 

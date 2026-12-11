@@ -8,6 +8,17 @@ HABITS = [
 
 # Approximate values per common portion (kcal, protein g) — quick-add on the
 # fitness page; the user can edit the numbers before saving.
+# Life Wheel areas, in the order they are drawn around the wheel (clockwise from top-right)
+LIFE_AREAS = [
+    {"key": "health", "label": "Health", "id": "Kesehatan", "color": "#F43F5E"},
+    {"key": "emotions", "label": "Emotions", "id": "Emosi", "color": "#F59E0B"},
+    {"key": "mind", "label": "Mind", "id": "Pikiran", "color": "#EC4899"},
+    {"key": "relationships", "label": "Relationships", "id": "Hubungan", "color": "#3B82F6"},
+    {"key": "career", "label": "Career", "id": "Karier", "color": "#8B5CF6"},
+    {"key": "money", "label": "Money", "id": "Keuangan", "color": "#10B981"},
+    {"key": "environment", "label": "Environment", "id": "Lingkungan", "color": "#06B6D4"},
+]
+
 FOOD_PRESETS = [
     {"item": "Nasi putih", "portion": "1 centong (100 g)", "calories": 130, "protein_g": 2.7},
     {"item": "Nasi putih", "portion": "1 piring (200 g)", "calories": 260, "protein_g": 5.4},

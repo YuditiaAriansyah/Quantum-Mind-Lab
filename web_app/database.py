@@ -269,6 +269,19 @@ class DatabaseManager:
                 FOREIGN KEY (user_id) REFERENCES users(id)
             )
         ''')
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS life_wheel_scores (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                date TEXT NOT NULL,
+                area TEXT NOT NULL,
+                score INTEGER NOT NULL,
+                note TEXT,
+                updated_at TEXT NOT NULL,
+                UNIQUE (user_id, date, area),
+                FOREIGN KEY (user_id) REFERENCES users(id)
+            )
+        ''')
         for table in ('body_measurements', 'food_logs', 'workout_logs'):
             cursor.execute(f'CREATE INDEX IF NOT EXISTS idx_{table}_user_date ON {table}(user_id, date)')
         conn.commit()
@@ -860,6 +873,33 @@ class DatabaseManager:
         ''', (user_id, target_weight_kg, calorie_target, protein_target_g, datetime.now().isoformat()))
         conn.commit()
         conn.close()
+
+    # ---------------- Life Wheel: daily 1-10 score per life area ----------------
+
+    def save_life_scores(self, user_id: int, day: str, scores: List[Dict[str, Any]]) -> None:
+        """Upsert one day's scores; each item is {'area', 'score', 'note'}."""
+        conn = self._get_connection()
+        now = datetime.now().isoformat()
+        conn.executemany('''
+            INSERT INTO life_wheel_scores (user_id, date, area, score, note, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+            ON CONFLICT(user_id, date, area) DO UPDATE SET score = excluded.score,
+                note = excluded.note, updated_at = excluded.updated_at
+        ''', [(user_id, day, s['area'], s['score'], s.get('note'), now) for s in scores])
+        conn.commit()
+        conn.close()
+
+    def get_life_scores(self, user_id: int, since: Optional[str] = None) -> List[Dict[str, Any]]:
+        conn = self._get_connection()
+        conn.row_factory = sqlite3.Row
+        sql = 'SELECT date, area, score, note FROM life_wheel_scores WHERE user_id = ?'
+        params: List[Any] = [user_id]
+        if since:
+            sql += ' AND date >= ?'
+            params.append(since)
+        rows = conn.execute(sql + ' ORDER BY date, area', params).fetchall()
+        conn.close()
+        return [dict(r) for r in rows]
 
 
 db_manager = DatabaseManager()
